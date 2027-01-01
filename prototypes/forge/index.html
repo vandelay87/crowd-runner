@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- PROTOTYPE, THROWAWAY. Question: is it fun to forge the right unit while a battle you can't steer rages above? (issue #4) -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PROTOTYPE: forge</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#101218;color:#eee;font:15px system-ui,sans-serif;overflow:hidden}
+#wrap{height:100dvh;display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+#cog{position:fixed;bottom:6px;right:6px;z-index:2;font-size:12px;padding:6px 9px}
+button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #556;background:#262b38;color:#eee;cursor:pointer}
+button.on{background:#ffd34d;color:#111;border-color:#ffd34d}
+#panel{position:fixed;inset:0;background:#101218f5;padding:16px;overflow:auto;z-index:3}
+#panel[hidden]{display:none}#panel>div{max-width:480px;margin:auto}
+.row{margin:14px 0}.row b{display:block;margin-bottom:6px}.row button{margin:0 4px 4px 0}
+pre{white-space:pre-wrap;background:#1b1f29;padding:10px;border-radius:8px;font-size:12px;user-select:text}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas></div><button id="cog">Tweak</button>
+<div id="panel" hidden><div><h2>Prototype settings</h2><div id="opts"></div>
+<div class="row"><b>Runs so far (lost on reload)</b><pre id="log">None yet</pre>
+<button id="copy">Copy runs</button> <button id="close">Play</button></div></div></div>
+
+<script id="sim">
+const W=360,H=640,LW=120,WALL=335,SMITH=585,TOP=62;
+const lane=i=>LW*(i+.5),laneOf=x=>Math.max(0,Math.min(2,Math.floor(x/LW)));
+// 0 spear beats 1 rider, 1 rider beats 2 archer, 2 archer beats 0 spear.
+const NAME=['Spear','Rider','Bow'],BEATS=[1,2,0],COUNTER=[2,0,1];
+const U=[{hp:12,dps:6,range:15,sp:46},{hp:12,dps:6,range:15,sp:80},{hp:8,dps:5,range:95,sp:40}];
+const T={wall:10,rowGap:2.7,speed:62,hold:2,amt:2,amtUp:40,waveGap:12,foe0:4,foeUp:4.5,foePow:1.4,good:4,bad:.25,start:2,side:.2,max:160};
+const DEF={hint:'early',counters:true};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mult=(g,a,b)=>!g.o.counters?1:BEATS[a]===b?T.good:BEATS[b]===a?T.bad:1;
+function mkWave(g){const k=g.wave++,r=g.r,n=Math.round(T.foe0+T.foeUp*Math.pow(k,T.foePow));let main=Math.floor(r()*3);
+  if(main===g.lastMain&&r()<.6)main=(main+1)%3;g.lastMain=main;
+  const c=[0,0,0],side=k<3?0:Math.round(n*T.side);c[main]=n-side;c[(main+1+Math.floor(r()*2))%3]+=side;return{c,main,k}}
+function newGame(seed,opt){const g={seed,o:{...DEF,...opt},r:rng(seed),fr:rng(seed+9e6),t:0,x:W/2,wall:T.wall,wave:0,row:.2,nextIn:7,
+  items:[],men:[],foes:[],pops:[],shots:[],score:0,s:{kills:0,smart:0},made:[0,0,0],missed:0,over:false,shake:0};
+  g.next=mkWave(g);for(let i=0;i<3;i++)for(let j=0;j<T.start;j++)add(g,i);return g}
+function add(g,k,x){if(g.men.length<T.max)g.men.push({k,hp:U[k].hp,x:x??60+g.fr()*240,y:WALL-6,hx:30+g.fr()*300,hy:WALL-22-g.fr()*45,cd:0})}
+function pop(g,x,y,s,c){g.pops.push({x,y,s,c,t:.9})}
+// Every row offers what this fight needs against what the next one needs.
+const count=(l,k)=>l.reduce((n,m)=>n+(m.k===k),0);
+function row(g){const r=g.r,c=[0,1,2].map(k=>count(g.foes,k)),big=c.indexOf(Math.max(...c)),soon=COUNTER[g.next.main];
+  const now=c[big]?COUNTER[big]:soon,spare=(soon+1+Math.floor(r()*2))%3,other=now===soon?spare:now;
+  const i=Math.floor(r()*3),j=(i+1+Math.floor(r()*2))%3,amt=()=>r()<.1?'x2':T.amt+Math.floor(r()*3)+Math.floor(g.t/T.amtUp);
+  const put=(i,k,y)=>{const n=amt();g.items.push({i,y,k,n,p:0,need:T.hold*(n==='x2'?1.3:1)})};
+  put(i,soon,WALL+6);put(j,other,WALL+6)}
+function forge(g,e){e.done=1;let n=e.n==='x2'?g.men.filter(m=>m.k===e.k).length:e.n;g.made[e.k]+=n;
+  for(let i=0;i<n;i++)add(g,e.k,lane(e.i)+(g.fr()-.5)*50);pop(g,lane(e.i),SMITH-55,(e.n==='x2'?'×2 ':'+'+n+' ')+NAME[e.k],'#ffd34d')}
+function fight(g,me,them,dt,foe){for(const a of me){if(a.hp<=0)continue;const u=U[a.k];let best=a.tg,bd=1e9;a.rt=(a.rt||0)-dt;
+    if(!best||best.hp<=0||a.rt<=0){best=null;a.rt=.25;for(const b of them){if(b.hp<=0)continue;const m=mult(g,a.k,b.k),d=((a.x-b.x)**2+(a.y-b.y)**2)*(m>1?.35:m<1?2:1);if(d<bd){bd=d;best=b}}a.tg=best}
+    const d=best?Math.hypot(a.x-best.x,a.y-best.y):1e9;a.cd-=dt;let tx=a.x,ty=a.y,go=false;
+    if(best&&d<=u.range){if(a.cd<=0){a.cd=.5;const m=mult(g,a.k,best.k);best.hp-=u.dps*.5*m*(.4+1.2*g.fr());best.flash=.08;
+        if(a.k===2)g.shots.push({x:a.x,y:a.y,X:best.x,Y:best.y,t:.1,foe});
+        if(best.hp<=0&&!foe){g.score+=10;g.s.kills+=10;if(m>1){g.score+=10;g.s.smart+=10}}}}
+    else if(best&&(!foe||d<130)){tx=best.x;ty=best.y;go=true}
+    else if(foe){ty=WALL+20;go=true}
+    else{tx=a.hx;ty=a.hy;go=Math.hypot(tx-a.x,ty-a.y)>3}
+    if(go){const q=Math.hypot(tx-a.x,ty-a.y)||1,s=Math.min(q,u.sp*(foe?.62:1)*dt);a.x+=(tx-a.x)/q*s;a.y+=(ty-a.y)/q*s}
+    a.flash=(a.flash||0)-dt}
+  // Push friends apart so a crowd looks like a crowd.
+  for(let i=0;i<me.length;i++)for(let j=i+1;j<me.length;j++){const a=me[i],b=me[j],dx=a.x-b.x,dy=a.y-b.y;
+    if(Math.abs(dx)<9&&Math.abs(dy)<9){const q=Math.hypot(dx,dy)||.1;if(q<9){const f=(9-q)*.2/q;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}}}
+  for(const a of me){a.x=Math.max(8,Math.min(W-8,a.x));if(!foe)a.y=Math.max(TOP+10,Math.min(WALL-6,a.y))}}
+function step(g,dt,tx){if(g.over)return;g.t+=dt;
+  g.x+=Math.max(-560*dt,Math.min(560*dt,Math.max(25,Math.min(W-25,tx))-g.x));
+  g.nextIn-=dt;if(g.nextIn<=0){const w=g.next;w.c.forEach((n,k)=>{for(let i=0;i<n;i++)g.foes.push({k,hp:U[k].hp,x:40+g.r()*280,y:TOP-g.r()*45-(k===2?25:0),cd:0})});
+    g.next=mkWave(g);g.nextIn=T.waveGap}
+  g.row-=dt;if(g.row<=0){row(g);g.row+=T.rowGap}
+  for(const e of g.items){e.y+=T.speed*dt;if(e.y>WALL+18&&laneOf(g.x)===e.i&&!g.items.some(o=>o!==e&&!o.done&&o.i===e.i&&o.y>e.y)){e.p+=dt;g.hammer=e}
+    if(e.p>=e.need)forge(g,e);else if(e.y>SMITH-12){e.done=1;g.missed++}}
+  g.items=g.items.filter(e=>!e.done);
+  g.flip=!g.flip;if(g.flip)fight(g,g.men,g.foes,dt,false);fight(g,g.foes,g.men,dt,true);if(!g.flip)fight(g,g.men,g.foes,dt,false);
+  for(const f of g.foes)if(f.hp>0&&f.y>=WALL-2){f.hp=0;g.wall--;g.shake=.3;pop(g,f.x,WALL-12,'WALL -1','#f66')}
+  g.men=g.men.filter(m=>m.hp>0);g.foes=g.foes.filter(m=>m.hp>0);
+  for(const p of g.pops)p.t-=dt;g.pops=g.pops.filter(p=>p.t>0);for(const p of g.shots)p.t-=dt;g.shots=g.shots.filter(p=>p.t>0);
+  g.shake=Math.max(0,g.shake-dt);if(g.wall<=0){g.wall=0;g.over=true}}
+</script>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
+let opt={...DEF},sameSeed=false,seed=1,g,tx=W/2,live=false,best=0,runs=[],keys={},overAt=0,scale=1,last=null;
+function size(){scale=Math.min(innerWidth/W,innerHeight/H);const d=devicePixelRatio||1;
+  cv.width=W*scale*d;cv.height=H*scale*d;cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cx.setTransform(scale*d,0,0,scale*d,0,0)}
+addEventListener('resize',size);size();
+function reset(){if(!sameSeed)seed=Math.floor(Math.random()*1e6);g=newGame(seed,opt);tx=W/2;live=false}reset();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last=e.clientX;press()});
+cv.addEventListener('pointermove',e=>{if(last===null)return;tx=Math.max(25,Math.min(W-25,tx+(e.clientX-last)/scale*1.5));last=e.clientX});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>last=null);
+addEventListener('keydown',e=>{if(!$('panel').hidden||e.repeat)return;
+  if([' ','Enter','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();press();
+    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)tx=lane(Math.max(0,Math.min(2,laneOf(tx)+d)))}});
+function press(){if(g.over){if(performance.now()-overAt>450){reset();live=true}}else live=true}
+function finish(){overAt=performance.now();best=Math.max(best,g.score);
+  runs.push(`${runs.length+1}. ${g.t.toFixed(0)}s wave ${g.wave-1} score ${g.score} (kills ${g.s.kills}, smart ${g.s.smart}) forged spear ${g.made[0]} rider ${g.made[1]} bow ${g.made[2]} missed ${g.missed} | hint=${g.o.hint} counters=${g.o.counters} seed=${g.seed}`);$('log').textContent=runs.join('\n')}
+const O=[['hint','Tell me what to forge',[['early','First 3 waves'],['always','Always'],['never','Never']]],
+ ['counters','Unit types beat each other',[[true,'Yes'],[false,'No']]],['seed','Next run',[[false,'New course'],[true,'Same course']]]];
+function drawOpts(){$('opts').replaceChildren(...O.map(([k,t,v])=>{const d=document.createElement('div');d.className='row';
+  const b=document.createElement('b');b.textContent=t;d.append(b);for(const[x,s]of v){const e=document.createElement('button');e.textContent=s;
+    e.className=(k==='seed'?sameSeed:opt[k])===x?'on':'';e.onclick=()=>{if(k==='seed')sameSeed=x;else opt[k]=x;drawOpts()};d.append(e)}return d}))}
+$('cog').onclick=()=>{drawOpts();$('panel').hidden=false};
+$('close').onclick=()=>{$('panel').hidden=true;$('cog').blur();reset()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(runs.join('\n'));$('copy').textContent='Copied'}
+  catch{getSelection().selectAllChildren($('log'));$('copy').textContent='Selected, copy by hand'}setTimeout(()=>$('copy').textContent='Copy runs',1500)};
+function txt(s,x,y,z,c='#fff',a='center'){cx.font=`700 ${z}px system-ui`;cx.textAlign=a;cx.fillStyle=c;cx.fillText(s,x,y)}
+// Shape says the type, colour says the side.
+function icon(k,x,y,r,c){cx.fillStyle=cx.strokeStyle=c;cx.beginPath();
+  if(k===0){cx.moveTo(x,y-r*1.2);cx.lineTo(x+r,y+r*.8);cx.lineTo(x-r,y+r*.8);cx.fill()}
+  else if(k===1)cx.fillRect(x-r,y-r,r*2,r*2);
+  else{cx.lineWidth=r*.55;cx.arc(x,y,r*.8,0,7);cx.stroke()}}
+function draw(){cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.clip();if(g.shake>0)cx.translate((Math.random()-.5)*20*g.shake,0);
+  cx.fillStyle='#26332b';cx.fillRect(0,0,W,WALL);cx.fillStyle='#231a18';cx.fillRect(0,WALL,W,H-WALL);
+  cx.fillStyle='#35241f';cx.fillRect(laneOf(g.x)*LW,WALL,LW,H-WALL);
+  cx.strokeStyle='#4a332c';cx.lineWidth=2;for(const x of[LW,2*LW]){cx.beginPath();cx.moveTo(x,WALL);cx.lineTo(x,H);cx.stroke()}
+  for(const s of g.shots){cx.strokeStyle=s.foe?'#ff9a9a':'#cfe6ff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.X,s.Y);cx.stroke()}
+  for(const f of g.foes)icon(f.k,f.x,f.y,5,f.flash>0?'#fff':'#ff5a5f');for(const m of g.men)icon(m.k,m.x,m.y,5,m.flash>0?'#fff':'#5fb0ff');
+  for(const e of g.items){const x=e.i*LW+10,w=LW-20;cx.globalAlpha=Math.min(1,Math.max(0,(e.y-WALL+10)/25));
+    cx.fillStyle='#5a3422';cx.fillRect(x,e.y-17,w,34);cx.fillStyle='#e8762c';cx.fillRect(x,e.y-17,w*Math.min(1,e.p/e.need),34);
+    icon(e.k,x+20,e.y,8,'#fff');txt(e.n==='x2'?'×2':'+'+e.n,x+62,e.y+7,20);cx.globalAlpha=1}
+  cx.fillStyle='#8a8f9c';cx.fillRect(0,WALL-3,W,9);cx.fillStyle='#5dd17a';cx.fillRect(0,WALL-3,W*g.wall/T.wall,9);
+  const hit=g.items.some(e=>e.p>0&&laneOf(g.x)===e.i),a=hit?Math.abs(Math.sin(g.t*14)):0;
+  cx.fillStyle='#ffcf9e';cx.beginPath();cx.arc(g.x,SMITH+12,13,0,7);cx.fill();
+  cx.save();cx.translate(g.x+12,SMITH+10);cx.rotate(-1.1+a*1.4);cx.fillStyle='#b98a5a';cx.fillRect(0,-2,22,4);cx.fillStyle='#ccd';cx.fillRect(18,-7,9,14);cx.restore();
+  for(const p of g.pops){cx.globalAlpha=Math.min(1,p.t*2);txt(p.s,Math.max(50,Math.min(W-50,p.x)),p.y-(.9-p.t)*30,16,p.c)}cx.globalAlpha=1;
+  cx.fillStyle='#12151c';cx.fillRect(0,0,W,46);txt(g.score,10,22,20,'#fff','left');txt('best '+best,10,39,11,'#aab','left');
+  txt('NEXT '+Math.ceil(g.nextIn)+'s',122,28,13,'#ffb3b3','left');let x=195;g.next.c.forEach((n,k)=>{if(n){icon(k,x,23,7,'#ff5a5f');txt(n,x+12,29,17,'#fff','left');x+=48}});
+  if(g.o.hint==='always'||g.o.hint==='early'&&g.next.k<3){const c=COUNTER[g.next.main];txt('forge',298,28,12,'#aab','left');icon(c,344,23,7,'#5fb0ff')}
+  if(!live&&!g.over){cx.fillStyle='#000a';cx.fillRect(0,100,W,190);txt('Drag to a lane to hammer it',W/2,135,20);
+    txt('Each weapon becomes a soldier',W/2,158,14,'#ccd');txt('Hold the wall. Check NEXT at the top.',W/2,178,14,'#ccd');
+    [0,1,2].forEach(i=>{const y=208+i*28;icon(i,95,y,8,'#5fb0ff');txt(NAME[i]+' beats',112,y+5,14,'#fff','left');icon(BEATS[i],215,y,8,'#ff5a5f');txt(NAME[BEATS[i]],232,y+5,14,'#fff','left')})}
+  if(g.over){cx.fillStyle='#000b';cx.fillRect(0,0,W,H);txt(g.score,W/2,235,52);txt(`${g.t.toFixed(0)} seconds, wave ${g.wave-1}`,W/2,268,15,'#ccd');
+    txt(`kills ${g.s.kills}   right type ${g.s.smart}`,W/2,292,14,'#ffd34d');txt('Tap to go again',W/2,345,20)}
+  cx.restore()}
+let prev=performance.now(),acc=0;
+function frame(now){acc+=Math.min(.1,(now-prev)/1000);prev=now;while(acc>=1/60){acc-=1/60;
+  if(live&&!g.over&&$('panel').hidden){step(g,1/60,tx);if(g.over)finish()}}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>

@@ -1,0 +1,7 @@
+# Prototypes: is the core loop fun?
+
+Throwaway code for issue #4. Never merge this branch. Each folder is one HTML file: open it in a browser.
+
+- `core-loop/`: crowd, lanes and gates. Verdict: a bit boring.
+- `forge/`: forge units while a battle rages above. Verdict: liked, but too much to look at.
+- `barge/`: slam rivals with one heavy vehicle. **Verdict: this is the one.**

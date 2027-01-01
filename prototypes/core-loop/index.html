@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- PROTOTYPE, THROWAWAY. Question: is it fun to be wanted in two places at once? (issue #4) -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PROTOTYPE: core loop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#101218;color:#eee;font:15px system-ui,sans-serif;overflow:hidden}
+#wrap{height:100dvh;display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+#cog{position:fixed;top:8px;right:8px;z-index:2}
+button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #556;background:#262b38;color:#eee;cursor:pointer}
+button.on{background:#ffd34d;color:#111;border-color:#ffd34d}
+#panel{position:fixed;inset:0;background:#101218f5;padding:16px;overflow:auto;z-index:3}
+#panel[hidden]{display:none}
+#panel>div{max-width:480px;margin:auto}
+.row{margin:14px 0}.row b{display:block;margin-bottom:6px}.row button{margin:0 4px 4px 0}
+pre{white-space:pre-wrap;background:#1b1f29;padding:10px;border-radius:8px;font-size:12px;user-select:text}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<button id="cog">Tweak</button>
+<div id="panel" hidden><div>
+<h2>Prototype settings</h2><div id="opts"></div>
+<div class="row"><b>Runs so far (lost on reload)</b><pre id="log">None yet</pre>
+<button id="copy">Copy runs</button> <button id="close">Play</button></div>
+</div></div>
+
+<script id="sim">
+const W=360,H=640,LW=120,CY=535,lane=i=>LW*(i+.5),laneOf=x=>Math.max(0,Math.min(2,Math.floor(x/LW)));
+// Every balance number lives here.
+const T={start:10,dps:1,fire:.14,bullet:720,base:14,ramp:26,pow:1.5,gap0:3.8,gapMin:2.3,
+  speed:66,speedUp:.16,speedMax:115,hold2:1.5,hold3:2.4,close:130,maxN:9999,rad:7,adds:.85,triple:.97,addUp:.35,blk:.25};
+const DEF={gate:'stay',wide:true,chase:true,weapons:false,front:true};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const radius=(n,o)=>n<=0?0:Math.min(o.wide?160:42,6+T.rad*Math.sqrt(n));
+const budget=t=>T.base*Math.pow(1+t/T.ramp,T.pow);
+function newGame(seed,opt){return{seed,o:{...DEF,...opt},r:rng(seed),t:0,n:T.start,peak:T.start,x:W/2,next:.4,shot:0,
+  gates:[],foes:[],blocks:[],bullets:[],pops:[],w:{split:0,pierce:0},
+  score:0,s:{kills:0,close:0,greed:0},lost:{enemy:0,block:0},got:0,missed:0,over:false}}
+function units(g){const n=Math.min(260,Math.floor(g.n)),R=radius(g.n,g.o),a=[];
+  for(let i=0;i<n;i++){const q=R*Math.sqrt((i+.5)/n),k=i*2.39996;
+    a.push([Math.max(4,Math.min(W-4,g.x+q*Math.cos(k))),CY+q*.6*Math.sin(k)])}return a}
+function pop(g,x,y,s,c){g.pops.push({x,y,s,c,t:.9})}
+function wave(g){const r=g.r,t=g.t,B=budget(t);let l=[0,1,2];
+  for(let i=2;i;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  const gate=(i,y=-30)=>{const q=r(),wq=r();let k='mul',v=2,need=T.hold2;
+    if(g.o.weapons&&wq<.22){k=r()<.5?'split':'pierce'}
+    else if(t<9||q<T.adds){k='add';v=Math.round(5+t*T.addUp);need=1}
+    else if(q>T.triple){v=3;need=T.hold3}
+    g.gates.push({i,y,k,v,need,p:0,hp:budget(t)*.6*need})};
+  const foes=(i,b,y=-20)=>{if(r()<.35&&t>12)g.foes.push({x:lane(i),y:y-10,r:24,hp:b,max:b,big:1});
+    else{const n=5;for(let k=0;k<n;k++)g.foes.push({x:lane(i)+(k%3-1)*30+(k>2?15:0),y:y-Math.floor(k/3)*30,r:10,hp:b/n,max:b/n})}};
+  const block=i=>g.blocks.push({x:lane(i),y:-20,w:92,h:26});
+  const bl=r()<T.blk,q=r()*.8;
+  // The same total enemy budget at the same moment, whatever the pattern. Never blocks in all lanes.
+  if(bl&&t>=18){block(l[0]);if(t>70&&r()<.5)block(l[1]);foes(l[2],B,-90)}
+  else if(q<.42){gate(l[0]);foes(l[1],B)}
+  else if(q<.62){gate(l[0]);gate(l[1],-110);foes(l[2],B*.6);foes(l[1],B*.4,-200)}
+  else{gate(l[0]);foes(l[0],B*.4,-90);foes(l[2],B*.6)}
+}
+function take(g,e){e.done=1;g.got++;
+  if(e.k==='mul')g.n*=e.v;else if(e.k==='add')g.n+=e.v;else g.w[e.k]=14;
+  g.n=Math.min(T.maxN,Math.floor(g.n));g.peak=Math.max(g.peak,g.n);
+  pop(g,lane(e.i),CY-90,label(e)+'!','#6f6');
+  if(g.foes.some(f=>f.y>330)){const p=100;g.score+=p;g.s.greed+=p;pop(g,g.x,CY-120,'GREEDY +'+p,'#ffd34d')}}
+const label=e=>e.k==='mul'?'×'+e.v:e.k==='add'?'+'+e.v:e.k.toUpperCase();
+function step(g,dt,tx){if(g.over)return;g.t+=dt;const R=radius(g.n,g.o),o=g.o;
+  const sp=640/(1+R/110)*dt;g.x+=Math.max(-sp,Math.min(sp,Math.max(25,Math.min(W-25,tx))-g.x));
+  const v=Math.min(T.speedMax,T.speed+g.t*T.speedUp);
+  g.next-=dt;if(g.next<=0){wave(g);g.next+=Math.max(T.gapMin,T.gap0-g.t*.008)}
+  g.w.split=Math.max(0,g.w.split-dt);g.w.pierce=Math.max(0,g.w.pierce-dt);
+  const S=g.w.split>0,P=g.w.pierce>0;
+  g.shot-=dt;if(g.shot<=0){g.shot+=T.fire;const k=Math.min(14,Math.ceil(Math.sqrt(g.n)));
+    const pw=o.front?Math.min(g.n,Math.sqrt(T.start*g.n)):g.n,d=pw*T.dps*T.fire/k*(S&&P?1.5:1);
+    for(let j=0;j<k;j++){const x=Math.max(3,Math.min(W-3,g.x+R*.9*((j+.5)/k*2-1)));
+      for(const vx of S?[-150,0,150]:[0])g.bullets.push({x,y:CY-R*.5,vx,d:S?d*.6:d,P,hit:P?new Set():null})}}
+  for(const b of g.bullets){b.y-=T.bullet*dt;b.x+=b.vx*dt;if(b.y<-10||b.x<0||b.x>W){b.dead=1;continue}
+    if(o.gate==='shoot')for(const e of g.gates)if(!e.done&&!b.dead&&Math.abs(b.y-e.y)<14&&laneOf(b.x)===e.i&&!(b.hit&&b.hit.has(e))){
+      e.p+=b.d/e.hp*e.need;if(b.P)b.hit.add(e);else b.dead=1}
+    if(!b.dead)for(const f of g.foes)if(f.hp>0&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+4&&!(b.hit&&b.hit.has(f))){
+      f.hp-=b.d;f.flash=.06;
+      if(f.hp<=0){const c=f.y>CY-R*.6-T.close,p=(f.big?50:10);g.score+=p;g.s.kills+=p;
+        if(c){g.score+=p*2;g.s.close+=p*2;pop(g,f.x,f.y,'CLOSE ×3','#ffd34d')}}
+      if(b.P)b.hit.add(f);else{b.dead=1;break}}}
+  for(const e of g.gates){e.y+=v*dt;if(e.done)continue;const inL=laneOf(g.x)===e.i;
+    if(o.gate==='stay'&&inL&&e.y>0)e.p+=dt;
+    if(o.gate!=='walk'&&e.p>=e.need)take(g,e);
+    else if(e.y>=CY){if(o.gate==='walk'&&inL)take(g,e);else{e.done=1;g.missed++}}}
+  for(const f of g.foes){if(f.hp<=0)continue;f.y+=v*(f.big?.85:1)*dt;f.flash=(f.flash||0)-dt;
+    if(o.chase&&f.y>320)f.x+=Math.max(-95*dt,Math.min(95*dt,g.x-f.x));
+    const dx=Math.abs(f.x-g.x);
+    if(dx<R+f.r&&f.y+f.r>=CY-.6*Math.sqrt(Math.max(0,R*R-dx*dx))&&f.y<CY+R*.6+f.r){
+      const k=Math.min(g.n,Math.ceil(f.hp));g.n-=k;g.lost.enemy+=k;f.hp=0;pop(g,f.x,CY-20,'-'+k,'#f66');g.shake=.2}}
+  for(const b of g.blocks){b.y+=v*dt;if(!b.done&&b.y>=CY){b.done=1;const u=units(g);
+    const h=u.filter(p=>Math.abs(p[0]-b.x)<b.w/2).length;
+    if(h){const k=Math.min(g.n,Math.ceil(h/u.length*g.n));g.n-=k;g.lost.block+=k;pop(g,b.x,CY-20,'-'+k,'#f66');g.shake=.3}}}
+  g.bullets=g.bullets.filter(b=>!b.dead);g.foes=g.foes.filter(f=>f.hp>0&&f.y<H+30);
+  g.gates=g.gates.filter(e=>!e.done);g.blocks=g.blocks.filter(b=>b.y<H+30);
+  for(const p of g.pops)p.t-=dt;g.pops=g.pops.filter(p=>p.t>0);g.shake=Math.max(0,(g.shake||0)-dt);
+  if(g.n<1){g.n=0;g.over=true}}
+</script>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
+let opt={...DEF},sameSeed=false,seed=Date.now()%1e6,g,tx=W/2,live=false,best=0,runs=[],keys={},overAt=0,scale=1;
+function size(){scale=Math.min(innerWidth/W,innerHeight/H);const d=devicePixelRatio||1;
+  cv.width=W*scale*d;cv.height=H*scale*d;cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cx.setTransform(scale*d,0,0,scale*d,0,0)}
+addEventListener('resize',size);size();
+function reset(){if(!sameSeed)seed=Math.floor(Math.random()*1e6);g=newGame(seed,opt);tx=W/2;live=false}
+reset();
+// Drag is relative, so the thumb can rest anywhere and never covers the crowd.
+let last=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last=e.clientX;press()});
+cv.addEventListener('pointermove',e=>{if(last===null)return;
+  tx=Math.max(25,Math.min(W-25,tx+(e.clientX-last)/scale*1.35));last=e.clientX});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>last=null);
+addEventListener('keydown',e=>{if(!$('panel').hidden)return;keys[e.key]=1;if([' ','Enter','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)press()}});
+addEventListener('keyup',e=>delete keys[e.key]);addEventListener('blur',()=>keys={});
+function press(){if(g.over){if(performance.now()-overAt>450){reset();live=true}}else live=true}
+function finish(){overAt=performance.now();best=Math.max(best,g.score);
+  runs.push(`${runs.length+1}. ${g.t.toFixed(0)}s score ${g.score} (kills ${g.s.kills}, close ${g.s.close}, greedy ${g.s.greed}) peak ${g.peak} gates ${g.got}/${g.got+g.missed} lost enemy ${g.lost.enemy} block ${g.lost.block} | gate=${g.o.gate} wide=${g.o.wide} chase=${g.o.chase} front=${g.o.front} weapons=${g.o.weapons} seed=${g.seed}`);
+  $('log').textContent=runs.join('\n')}
+const O=[['gate','How a gate opens',[['stay','Stay in lane'],['shoot','Shoot it'],['walk','Walk through']]],
+ ['front','Who shoots',[[true,'Front row only'],[false,'Everyone']]],
+ ['wide','Bigger crowd is wider',[[true,'Yes'],[false,'No']]],
+ ['chase','Enemies near the crowd',[[true,'Turn towards it'],[false,'Go straight']]],
+ ['weapons','Weapon gates (split + pierce = storm)',[[false,'Off'],[true,'On']]],
+ ['seed','Next run',[[false,'New course'],[true,'Same course']]]];
+function drawOpts(){$('opts').replaceChildren(...O.map(([k,t,v])=>{const d=document.createElement('div');d.className='row';
+  const b=document.createElement('b');b.textContent=t;d.append(b);
+  for(const[x,s]of v){const e=document.createElement('button');e.textContent=s;e.className=(k==='seed'?sameSeed:opt[k])===x?'on':'';
+    e.onclick=()=>{if(k==='seed')sameSeed=x;else opt[k]=x;drawOpts()};d.append(e)}return d}))}
+$('cog').onclick=()=>{drawOpts();$('panel').hidden=false;keys={}};
+$('close').onclick=()=>{$('panel').hidden=true;$('cog').blur();reset()};
+$('copy').onclick=async()=>{const s=runs.join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied'}
+  catch{getSelection().selectAllChildren($('log'));$('copy').textContent='Selected, copy by hand'}setTimeout(()=>$('copy').textContent='Copy runs',1500)};
+function txt(s,x,y,z,c='#fff',a='center'){cx.font=`700 ${z}px system-ui`;cx.textAlign=a;cx.fillStyle=c;cx.fillText(s,x,y)}
+function draw(){cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.clip();cx.fillStyle='#1b1f29';cx.fillRect(0,0,W,H);
+  if(g.shake>0)cx.translate((Math.random()-.5)*8*g.shake/.3,0);
+  cx.fillStyle='#232836';cx.fillRect(laneOf(g.x)*LW,0,LW,H);
+  cx.strokeStyle='#39405a';cx.lineWidth=2;for(const x of[LW,2*LW]){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(const e of g.gates){const x=e.i*LW+8,w=LW-16,c=e.k==='split'||e.k==='pierce'?'#c07bff':'#3fae6a';
+    cx.globalAlpha=.35;cx.fillStyle=c;cx.fillRect(x,e.y-18,w,36);cx.globalAlpha=1;cx.fillRect(x,e.y-18,w*Math.min(1,e.p/e.need),36);
+    cx.strokeStyle=c;cx.strokeRect(x,e.y-18,w,36);txt(label(e),lane(e.i),e.y+7,20)}
+  for(const b of g.blocks){cx.fillStyle='#8a90a5';cx.fillRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h);
+    cx.fillStyle='#4a5064';for(let i=0;i<4;i++)cx.fillRect(b.x-b.w/2+6+i*23,b.y-b.h/2,9,b.h)}
+  cx.fillStyle='#ffe9a0';for(const b of g.bullets)cx.fillRect(b.x-1.5,b.y-5,3,10);
+  for(const f of g.foes){cx.fillStyle=f.flash>0?'#fff':'#e5484d';cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();
+    if(f.big)txt(Math.ceil(f.hp),f.x,f.y+5,14,f.flash>0?'#000':'#fff')}
+  cx.fillStyle='#4da3ff';for(const p of units(g)){cx.beginPath();cx.arc(p[0],p[1],3.6,0,7);cx.fill()}
+  if(g.n>0)txt(g.n,Math.max(24,Math.min(W-24,g.x)),Math.min(H-8,CY+radius(g.n,g.o)*.6+24),18);
+  for(const p of g.pops){cx.globalAlpha=Math.min(1,p.t*2);txt(p.s,Math.max(50,Math.min(W-50,p.x)),p.y-(0.9-p.t)*40,16,p.c)}cx.globalAlpha=1;
+  txt(g.score,10,28,24,'#fff','left');txt(g.t.toFixed(0)+'s  best '+best,10,46,12,'#aab','left');
+  if(g.w.split>0||g.w.pierce>0)txt(g.w.split>0&&g.w.pierce>0?'STORM':g.w.split>0?'SPLIT':'PIERCE',10,66,14,'#c07bff','left');
+  if(!live&&!g.over){txt('Drag left and right',W/2,270,24);txt('Green gates grow you. Red eats you.',W/2,298,14,'#ccd');txt('Grey cannot be destroyed: dodge it.',W/2,318,14,'#ccd')}
+  if(g.over){cx.fillStyle='#000a';cx.fillRect(0,0,W,H);txt(g.score,W/2,235,52);
+    txt(`${g.t.toFixed(0)} seconds, biggest crowd ${g.peak}`,W/2,268,15,'#ccd');
+    txt(`kills ${g.s.kills}   close ${g.s.close}   greedy ${g.s.greed}`,W/2,292,14,'#ffd34d');txt('Tap to go again',W/2,345,20)}
+  cx.restore()}
+let prev=performance.now(),acc=0;
+function frame(now){acc+=Math.min(.1,(now-prev)/1000);prev=now;
+  while(acc>=1/60){acc-=1/60;if(live&&!g.over&&$('panel').hidden){
+    const k=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(k)tx=Math.max(25,Math.min(W-25,tx+k*8));
+    step(g,1/60,tx);if(g.over)finish()}}
+  draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
