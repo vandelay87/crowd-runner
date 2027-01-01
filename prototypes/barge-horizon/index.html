@@ -26,22 +26,28 @@ pre{white-space:pre-wrap;background:#1b1f29;padding:10px;border-radius:8px;font-
 const W=360,H=640,L=28,R=332,PY=455,FAR=1400;
 const T={k:130,c:17,drain:3,drainUp:.05,wreck:18,crash:26,miss:2,slam:220,wallKill:260,mass:2.4,
   road0:360,roadUp:1.6,roadMax:640,traffic0:1.25,trafficMin:.6,combo:3,mod:8,gold:.14,respawn:1.2,hot:.35,pin:260};
-const DEF={attack:true,mods:true,traffic:true};
+// Changed after the owner's first play: "needs to be faster", "rivals need to attack faster". 'first' settings are the original rules.
+const SPEED={first:[360,1.6,640],fast:[520,2.2,900],faster:[680,2.8,1150]};
+const RIVAL={first:{open:6,wait:1,waitR:1.2,wind:.5,re:1.1,reR:1.3,respawn:1.2,chase:330,pull:9,ramp:1},
+  eager:{open:2,wait:.3,waitR:.5,wind:.42,re:.5,reR:.7,respawn:.6,chase:560,pull:14,ramp:.5},
+  fierce:{open:1,wait:.1,waitR:.25,wind:.34,re:.25,reR:.4,respawn:.3,chase:700,pull:18,ramp:.3}};
+let A=RIVAL.first;function tune(o){[T.road0,T.roadUp,T.roadMax]=SPEED[o.speed];A=RIVAL[o.rivals];T.respawn=A.respawn}
+const DEF={attack:true,mods:true,traffic:true,speed:'fast',rivals:'eager'};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function newGame(seed,opt){const g={seed,o:{...DEF,...opt},r:rng(seed),fr:rng(seed+9e6),t:0,dist:0,boost:70,
+function newGame(seed,opt){tune({...DEF,...opt});const g={seed,o:{...DEF,...opt},r:rng(seed),fr:rng(seed+9e6),t:0,dist:0,boost:70,
   p:{x:180,y:PY,vx:0,w:40,h:64,inv:0,stun:0},cars:[],drops:[],ev:[],mult:1,multT:0,bestMult:1,mods:{spikes:0,heavy:0},
   nextT:1.5,nextR:.3,score:0,s:{wreck:0,miss:0,bait:0},wrecks:0,crashes:0,how:{wall:0,traffic:0,pinball:0,spikes:0,shock:0},over:false};
   g.nextT=1.5-FAR/(T.road0*.5);while(g.o.traffic&&g.nextT<=0){const n=g.cars.length,y=-g.nextT*T.road0*.5;spawnTraffic(g);for(const c of g.cars.slice(n)){c.y+=y;c.vy=T.road0*.5}g.nextT+=T.traffic0}
   return g}
 const road=g=>Math.min(T.roadMax,T.road0+g.t*T.roadUp);
-const want=g=>g.t<12?1:g.t<35?2:g.t<80?3:4;
+const want=g=>{const t=g.t/A.ramp;return t<12?1:t<35?2:t<80?3:4};
 function spawnTraffic(g){const r=g.r,a=Math.floor(r()*4),two=r()<Math.min(.5,g.t/150),b=(a+1+Math.floor(r()*3))%4,tr=r()<.25,x=i=>L+38*(2*i+1);
   const mk=(i,truck,y)=>g.cars.push({kind:truck?'truck':'car',x:x(i),y,vx:0,vy:0,w:truck?48:36,h:truck?116:58,stun:0,hue:Math.floor(g.fr()*3)});
   mk(a,tr,-80-FAR);if(two)mk(b,false,-80-FAR-r()*60)}
 function spawnRival(g){const r=g.fr,side=r()<.5?-1:1,top=r()<.35;
   g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*90,L+25,R-25),y:top?-60:H+50,vx:0,vy:0,w:36,h:58,
-    st:'close',tm:1+r()*1.2,side,off:(r()-.5)*36,stun:0,touch:0})}
+    st:'close',tm:A.wait+r()*A.waitR,side,off:(r()-.5)*36,stun:0,touch:0})}
 function wreck(g,c,how,x=c.x){if(c.dead)return;const mine=c.touch>0||how==='spikes'||how==='shock',bait=!mine&&c.st==='lunge';
   c.dead=1;c.kind='husk';c.life=1.1;c.spin=(g.fr()-.5)*14;c.hot=T.hot;c.vx*=how==='wall'?-.45:1.1;
   c.mine=mine||bait;if(c.mine){g.wrecks++;const pts=100*g.mult;g.score+=pts;g.s[bait?'bait':'wreck']+=pts;g.boost=Math.min(100,g.boost+T.wreck);
@@ -71,12 +77,12 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p,V=road(g);g.dist+=V*
       let gx=p.x+c.side*(p.w/2+c.w/2+20),gy=p.y+c.off,k=26,d=9;
       if(gx<L+18||gx>R-18){c.side*=-1;gx=p.x+c.side*58}
       const near=Math.abs(c.y-p.y)<50&&Math.abs(c.x-p.x)<110;
-      if(c.st==='close'){if(near)c.tm-=dt;if(c.tm<=0&&g.o.attack&&g.t>6){c.st='wind';c.tm=.5}}
-      else if(c.st==='wind'){gx+=c.side*16;c.tm-=dt;if(c.tm<=0){c.st='lunge';c.tm=.38;c.side=c.x<p.x?-1:1}}
-      else{c.tm-=dt;c.vx+=-c.side*2600*dt;c.vx=clamp(c.vx,-430,430);if(c.tm<=0){c.st='close';c.tm=1.1+g.fr()*1.3}}
+      if(c.st==='close'){if(near)c.tm-=dt;if(c.tm<=0&&g.o.attack&&g.t>A.open){c.st='wind';c.tm=A.wind}}
+      else if(c.st==='wind'){gx+=c.side*16;c.tm-=dt;if(c.tm<=0){c.st='lunge';g.lunges=(g.lunges||0)+1;g.first??=g.t;c.tm=.38;c.side=c.x<p.x?-1:1}}
+      else{c.tm-=dt;c.vx+=-c.side*2600*dt;c.vx=clamp(c.vx,-430,430);if(c.tm<=0){c.st='close';c.tm=A.re+g.fr()*A.reR}}
       if(c.st!=='lunge'){for(const o of g.cars)if((o.kind==='car'||o.kind==='truck')&&o.y<c.y&&c.y-o.y<190&&Math.abs(o.x-c.x)<46){gx=o.x+(c.x<o.x?-1:1)*62;if(gx<L+18||gx>R-18)gx=o.x-(c.x<o.x?-1:1)*62;k=60}
         c.vx+=((gx-c.x)*k-c.vx*d)*dt;c.vx=clamp(c.vx,-300,300)}
-      c.vy+=((gy-c.y)*9-c.vy*5)*dt;c.vy=clamp(c.vy,-330,330)}
+      c.vy+=((gy-c.y)*A.pull-c.vy*5)*dt;c.vy=clamp(c.vy,-A.chase,A.chase)}
     c.x+=c.vx*dt;c.y+=c.vy*dt;
     const e=c.w/2;if(c.x<L+e||c.x>R-e){const v=Math.abs(c.vx);c.x=clamp(c.x,L+e,R-e);
       if(c.kind==='rival'&&v>T.wallKill&&(c.stun>0||c.st==='lunge'))wreck(g,c,'wall',c.x<180?L:R);else c.vx*=-.35}}
@@ -147,9 +153,9 @@ function react(e){const H1=['#ffd34d','#ff8a3d','#fff'];
   if(e.e==='end'){burst(e.x,e.y,50,340,H1);noise(.6,.8,600)}}
 function smooth(){const a=[...times].sort((x,y)=>x-y);return a.length?`fps avg ${(1000*a.length/a.reduce((x,y)=>x+y,0)).toFixed(0)}, slowest 1% ${(1000/a[Math.floor(a.length*.99)]).toFixed(0)}`:''}
 function finish(){overAt=performance.now();best=Math.max(best,g.score);
-  runs.push(`${runs.length+1}. ${g.t.toFixed(0)}s score ${g.score} (wrecks ${g.s.wreck}, baited ${g.s.bait}, close ${g.s.miss}) wrecked ${g.wrecks} [${Object.entries(g.how).map(([k,v])=>k+' '+v).join(', ')}] best x${g.bestMult} crashes ${g.crashes} | view=${[...viewsUsed].join('>')} track=${fx.land} ${smooth()} | attack=${g.o.attack} mods=${g.o.mods} traffic=${g.o.traffic} seed=${g.seed}`);$('log').textContent=runs.join('\n')}
+  runs.push(`${runs.length+1}. ${g.t.toFixed(0)}s score ${g.score} (wrecks ${g.s.wreck}, baited ${g.s.bait}, close ${g.s.miss}) wrecked ${g.wrecks} [${Object.entries(g.how).map(([k,v])=>k+' '+v).join(', ')}] best x${g.bestMult} crashes ${g.crashes} | speed=${g.o.speed} rivals=${g.o.rivals} attacks ${g.lunges||0} | view=${[...viewsUsed].join('>')} track=${fx.land} ${smooth()} | attack=${g.o.attack} mods=${g.o.mods} traffic=${g.o.traffic} seed=${g.seed}`);$('log').textContent=runs.join('\n')}
 const VIEWS=['high','low','top'],VN={high:'High chase',low:'Low chase',top:'Top-down'};
-const O=[['view','Camera',[['high','High chase'],['low','Low chase'],['top','Top-down']]],['land','Track shape',[['both','Bends and hills'],['bends','Bends'],['flat','Straight and flat']]],['arrows','Arrows for rivals behind you',[[true,'On'],[false,'Off']]],
+const O=[['speed','Speed',[['first','Original'],['fast','Fast'],['faster','Faster']]],['rivals','Rivals attack',[['first','Original'],['eager','Sooner'],['fierce','Relentless']]],['view','Camera',[['high','High chase'],['low','Low chase'],['top','Top-down']]],['land','Track shape',[['both','Bends and hills'],['bends','Bends'],['flat','Straight and flat']]],['arrows','Arrows for rivals behind you',[[true,'On'],[false,'Off']]],
  ['attack','Rivals slam you back',[[true,'Yes'],[false,'No']]],['traffic','Traffic',[[true,'On'],[false,'Off']]],['mods','Gold rivals drop modifiers',[[true,'On'],[false,'Off']]],
  ['slow','Slow motion on a wreck',[[true,'On'],[false,'Off']]],['sound','Sound',[[true,'On'],[false,'Off']]],['seed','Next run',[[false,'New course'],[true,'Same traffic']]]];
 const get=k=>k==='seed'?sameSeed:k in fx?fx[k]:opt[k];
