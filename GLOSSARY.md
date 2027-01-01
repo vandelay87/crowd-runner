@@ -1,31 +1,36 @@
 # crowd-runner
 
-An endless arcade game: one growing crowd holds its ground, torn between collecting multipliers and holding back enemies, in pursuit of a high score. Theme-specific names will replace some of these once the theme is locked.
+An endless arcade game: one heavy car barges its rivals off the road in pursuit of a high score. Theme-specific names will replace some of these once the theme is locked.
 
 ## Language
 
-**Crowd**:
-Everything the player controls, moved as one body. It is also the player's health: the run ends when it is empty.
-_Avoid_: Swarm, army, squad
+**Car**:
+The one thing the player controls. The player never has to look away from it. Other cars on the road are always called rivals or traffic.
+_Avoid_: Vehicle
 
-**Unit**:
-One member of the crowd. It fires by itself.
-_Avoid_: Man, soldier
+**Rival**:
+A driver that hunts the player's car and tries to slam it. It is there to be wrecked, not raced.
+_Avoid_: Enemy, racer, opponent
 
-**Lane**:
-One of the side-by-side paths that gates and enemies come down. No lane is always one thing.
-_Avoid_: Track, column
+**Traffic**:
+Everything else on the road. It takes no side: it is a danger to the car and to rivals alike.
+_Avoid_: Obstacle, civilian
 
-**Gate**:
-Something that comes towards the crowd and changes it, usually by multiplying it.
-_Avoid_: Multiplier, bonus, door
+**Slam**:
+A hard sideways hit, by the player or by a rival. A gentle touch is not a slam.
+_Avoid_: Barge, ram, shunt, attack
 
-**Enemy**:
-Something that comes towards the crowd and removes units if it gets there.
+**Wreck**:
+A rival destroyed by being knocked into something. It is what the player is always hunting for.
+_Avoid_: Kill, takedown
+
+**Power-up**:
+A temporary advantage picked up during a run.
+_Avoid_: Modifier, upgrade, weapon
 
 **Run**:
-One play from a fresh crowd to its last unit. Every run starts equal.
-_Avoid_: Level, attempt, game
+One play, from the start until the car is out. Every run starts equal.
+_Avoid_: Level, attempt, game, race
 
 **Score**:
 The points a run earned. It is the only measure of success.
