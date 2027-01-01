@@ -37,7 +37,7 @@ const RAM={first:{hurt:3,shove:0,stun:0,wall:0},hard:{hurt:14,shove:560,stun:.32
 let A=RIVAL.first,B=RAM.first;function tune(o){[T.road0,T.roadUp,T.roadMax]=SPEED[o.speed];A=RIVAL[o.rivals];B=RAM[o.ram];T.respawn=A.respawn}
 // How a run ends. 'bar' is the old rule. The others end on one crash; they differ in what the meter under the car does.
 const ENDS={bar:{crash:false,meter:'health'},crash:{crash:true,meter:null},rush:{crash:true,meter:'rush'},save:{crash:true,meter:'save'}};
-const E={throwEnds:460,rushLen:4,rushSpeed:1.35,rushWreck:25,rushMiss:6,saveWreck:20,saveMiss:4,huntAfter:7,huntFull:20};
+const E={throwEnds:460,rushLen:5,rushSpeed:1.35,rushWreck:14,rushMiss:4,saveWreck:20,saveMiss:4,huntAfter:7,huntFull:20};
 const DEF={end:'crash',wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:true,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -51,21 +51,19 @@ const road=g=>Math.min(T.roadMax,T.road0+g.t*T.roadUp)*(g.rv||1);
 function die(g,why){if(g.over)return;g.over=true;g.why=why;g.ev.push({e:'end',x:g.p.x,y:g.p.y,why})}
 // One crash ends it, unless a full 'save' meter is spent instead. Returns true if the run goes on.
 function survive(g,why){if(g.M.meter==='save'&&g.boost>=100){g.boost=0;g.saves++;g.ev.push({e:'saved',x:g.p.x,y:g.p.y});return true}die(g,why);return false}
-// A rush fills the road ahead with heavy traffic, placed so that all of it has gone by before the rush ends.
-function swarm(g){const V=Math.min(T.roadMax,T.road0+g.t*T.roadUp)*E.rushSpeed,far=Math.min(1950,V*.5*E.rushLen*.72);
-  for(let a=620;a<far;a+=105){const skip=Math.floor(g.fr()*4);for(let i=0;i<4;i++){if(i===skip||g.fr()<.3)continue;const k=g.fr()<.18,y=PY-a-g.fr()*40,x=L+38*(2*i+1);
-    if(g.cars.some(c=>Math.abs(c.x-x)<44&&Math.abs(c.y-y)<(k?125:95)))continue;
-    g.cars.push({kind:k?'truck':'car',extra:1,x,y,vx:0,vy:V*.5,w:k?48:36,h:k?116:58,stun:0,hue:Math.floor(g.fr()*3)})}}}
+// Traffic thickens at the horizon while the rush bar is over half full, so the road is already busy when the rush starts.
+// It stops thickening a second into the rush: what is on the road then takes about one rush to drive through.
+const busy=g=>g.o.swarm&&g.M.meter==='rush'&&(g.rush<=0?clamp((g.boost-30)/40,0,1):g.rush>E.rushLen-1?1:0);
 function fill(g,wreck){const m=g.M.meter;if(m==='health')g.boost+=wreck?T.wreck:T.miss;else if(m==='save')g.boost+=wreck?E.saveWreck:E.saveMiss;else if(m==='rush'&&g.rush<=0)g.boost+=wreck?E.rushWreck:E.rushMiss;
-  g.boost=Math.min(100,g.boost);if(m==='rush'&&g.boost>=100&&g.rush<=0){g.rush=E.rushLen;g.rushes++;if(g.o.swarm)swarm(g);g.ev.push({e:'rush',x:g.p.x,y:g.p.y})}}
+  g.boost=Math.min(100,g.boost);if(m==='rush'&&g.boost>=100&&g.rush<=0){g.rush=E.rushLen;g.rushes++;g.ev.push({e:'rush',x:g.p.x,y:g.p.y})}}
 // Gentler start, only when one crash ends the run: traffic starts sparse and thickens over about 3 minutes.
 const soft=g=>g.M.crash&&g.o.ease,gap=g=>soft(g)?Math.max(.7,2.1-g.t*.0078):Math.max(T.trafficMin,T.traffic0-g.t*.005);
 const want=g=>{const t=g.t/A.ramp;return (soft(g)?(t<30?1:t<80?2:t<160?3:4):t<12?1:t<35?2:t<80?3:4)+Math.round(g.heat*2)};
-function spawnTraffic(g){const r=g.r,a=Math.floor(r()*4),two=r()<Math.min(.5,soft(g)?g.t/360:g.t/150),b=(a+1+Math.floor(r()*3))%4,tr=r()<.25,x=i=>L+38*(2*i+1);
+function spawnTraffic(g){const r=g.r,a=Math.floor(r()*4),two=r()<Math.min(.5,soft(g)?g.t/360:g.t/150)+.5*busy(g),b=(a+1+Math.floor(r()*3))%4,tr=r()<.25,x=i=>L+38*(2*i+1);
   const mk=(i,truck,y)=>g.cars.push({kind:truck?'truck':'car',x:x(i),y,vx:0,vy:0,w:truck?48:36,h:truck?116:58,stun:0,hue:Math.floor(g.fr()*3)});
   mk(a,tr,-80-FAR);if(two)mk(b,false,-80-FAR-r()*60)}
 function spawnRival(g){const r=g.fr,side=r()<.5?-1:1,top=r()<.35;
-  g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*90,L+25,R-25),y:top?-60:H+50,vx:0,vy:0,w:36,h:58,
+  g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*90,L+25,R-25),y:top?-80-FAR:H+50,vx:0,vy:0,w:36,h:58,
     st:'close',tm:A.wait+r()*A.waitR,side,off:(r()-.5)*36,stun:0,touch:0})}
 function wreck(g,c,how,x=c.x){if(c.dead)return;const mine=c.touch>0||how==='spikes'||how==='shock',bait=!mine&&c.st==='lunge';
   c.dead=1;c.kind='husk';c.life=1.1;c.spin=(g.fr()-.5)*14;c.hot=T.hot;c.vx*=how==='wall'?-.45:1.1;
@@ -91,7 +89,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
   const heavy=g.mods.heavy>0,spikes=g.mods.spikes>0;
   p.stun-=dt;p.inv-=dt;p.ramT=(p.ramT||0)-dt;p.flung=(p.flung||0)-dt;const a=clamp((clamp(tx,L+20,R-20)-p.x)*T.k-p.vx*T.c,-7000,7000);p.vx+=a*(p.stun>0?.15:1)*dt;p.x+=p.vx*dt;
   if(p.x<L+20||p.x>R-20){p.x=clamp(p.x,L+20,R-20);if(p.flung>0&&Math.abs(p.vx)>(g.M.crash?E.throwEnds:120)){p.flung=0;if(!g.M.crash)g.boost-=B.wall;else if(g.o.wallEnds){if(!survive(g,'RAMMED OFF THE ROAD'))return;p.inv=1.1}g.walled=(g.walled||0)+1;g.ev.push({e:'walled',x:p.x+(p.x<180?-20:20),y:p.y})}else if(Math.abs(p.vx)>260)g.ev.push({e:'scrape',x:p.x+(p.x<180?-20:20),y:p.y});p.vx*=-.2}
-  g.nextT-=dt;if(g.nextT<=0){if(g.o.traffic)spawnTraffic(g);g.nextT+=gap(g)}
+  g.nextT-=dt*(1+2*busy(g));if(g.nextT<=0){if(g.o.traffic)spawnTraffic(g);g.nextT+=gap(g)}
   g.nextR-=dt;if(g.nextR<=0&&g.cars.filter(c=>c.kind==='rival').length<want(g)){spawnRival(g);g.nextR=T.respawn}
   for(const c of g.cars){c.stun-=dt;c.touch=(c.touch||0)-dt;
     if(c.kind==='car'||c.kind==='truck'){if(c.stun<=0){c.vy+=(V*.5-c.vy)*4*dt;c.vx*=1-3*dt}
@@ -108,7 +106,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
       else{c.tm-=dt;c.vx+=-c.side*2600*dt;c.vx=clamp(c.vx,-430,430);if(c.tm<=0){c.st='close';c.tm=A.re+g.fr()*A.reR}}
       if(c.st!=='lunge'){for(const o of g.cars)if((o.kind==='car'||o.kind==='truck')&&o.y<c.y&&c.y-o.y<(g.o.speed==='first'?190:Math.max(190,V*.4))&&Math.abs(o.x-c.x)<46){gx=o.x+(c.x<o.x?-1:1)*62;if(gx<L+18||gx>R-18)gx=o.x-(c.x<o.x?-1:1)*62;k=60}
         c.vx+=((gx-c.x)*k-c.vx*d)*dt;c.vx=clamp(c.vx,-300,300)}
-      c.vy+=((gy-c.y)*A.pull-c.vy*5)*dt;c.vy=clamp(c.vy,-A.chase,A.chase)}
+      c.vy+=((gy-c.y)*A.pull-c.vy*5)*dt;const far=c.y<-200?1.5:1;c.vy=clamp(c.vy,-A.chase,A.chase*far)}
     c.x+=c.vx*dt;c.y+=c.vy*dt;
     const e=c.w/2;if(c.x<L+e||c.x>R-e){const v=Math.abs(c.vx);c.x=clamp(c.x,L+e,R-e);
       if(c.kind==='rival'&&v>T.wallKill&&(c.stun>0||c.st==='lunge'))wreck(g,c,'wall',c.x<180?L:R);else c.vx*=-.35}}
@@ -194,7 +192,7 @@ function finish(){overAt=performance.now();best[g.o.end]=Math.max(best[g.o.end]|
 const VIEWS=['high','low','top'],VN={high:'High chase',low:'Low chase',top:'Top-down'};
 const EN={bar:'Boost bar',crash:'One crash',rush:'One crash + rush',save:'One crash + save'},ENDK=Object.keys(ENDS);
 const HOW={bar:['Wrecks refill your boost.','Empty bar = over.'],crash:['One crash and it is over.','Don\'t get rammed off the road.'],rush:['One crash and it is over.','Fill the bar to smash through everything.'],save:['One crash and it is over.','A full bar saves you once.']};
-const O=[['end','How a run ends',ENDK.map(k=>[k,EN[k]])],['wallEnds','Being rammed into the wall ends the run',[[true,'Yes'],[false,'No']]],['ease','Gentler start (one-crash modes)',[[true,'Yes'],[false,'No']]],['swarm','Heavy traffic during a rush',[[true,'Yes'],[false,'No']]],['hunt','Rivals hunt harder if you avoid them',[[true,'Yes'],[false,'No']]],['speed','Speed',[['first','Original'],['fast','Fast'],['faster','Faster'],['chosen','A touch more'],['flatout','Flat out']]],['ram','Being rammed',[['first','Original'],['hard','Hard'],['brutal','Brutal']]],['rivals','Rivals attack',[['first','Original'],['eager','Sooner'],['fierce','Relentless']]],['view','Camera',[['high','High chase'],['low','Low chase'],['top','Top-down']]],['land','Track shape',[['both','Bends and hills'],['bends','Bends'],['flat','Straight and flat']]],['rush','Speed effects',[[true,'On'],[false,'Off']]],['arrows','Arrows for rivals behind you',[[true,'On'],[false,'Off']]],
+const O=[['end','How a run ends',ENDK.map(k=>[k,EN[k]])],['wallEnds','Being rammed into the wall ends the run',[[true,'Yes'],[false,'No']]],['ease','Gentler start (one-crash modes)',[[true,'Yes'],[false,'No']]],['swarm','Traffic builds up before a rush',[[true,'Yes'],[false,'No']]],['hunt','Rivals hunt harder if you avoid them',[[true,'Yes'],[false,'No']]],['speed','Speed',[['first','Original'],['fast','Fast'],['faster','Faster'],['chosen','A touch more'],['flatout','Flat out']]],['ram','Being rammed',[['first','Original'],['hard','Hard'],['brutal','Brutal']]],['rivals','Rivals attack',[['first','Original'],['eager','Sooner'],['fierce','Relentless']]],['view','Camera',[['high','High chase'],['low','Low chase'],['top','Top-down']]],['land','Track shape',[['both','Bends and hills'],['bends','Bends'],['flat','Straight and flat']]],['rush','Speed effects',[[true,'On'],[false,'Off']]],['arrows','Arrows for rivals behind you',[[true,'On'],[false,'Off']]],
  ['attack','Rivals slam you back',[[true,'Yes'],[false,'No']]],['traffic','Traffic',[[true,'On'],[false,'Off']]],['mods','Gold rivals drop modifiers',[[true,'On'],[false,'Off']]],
  ['slow','Slow motion on a wreck',[[true,'On'],[false,'Off']]],['sound','Sound',[[true,'On'],[false,'Off']]],['seed','Next run',[[false,'New course'],[true,'Same traffic']]]];
 const get=k=>k==='seed'?sameSeed:k in fx?fx[k]:opt[k];
@@ -254,7 +252,8 @@ function car3(x,y,w,l,c,rot=0,up=0,lights='#ff3b30'){
   const C=Math.cos(rot),S=Math.sin(rot);for(const s of[-1,1]){const at=(u,h)=>P(x+u*C-l/2*S,y+u*S+l/2*C,up+h);poly(lights,at(s*w*.45,16),at(s*w*.22,16),at(s*w*.22,11),at(s*w*.45,11))}}
 function truck3(c){box(c.x,c.y,c.w,c.h,3,14,0,'#15171d');box(c.x,c.y-c.h*.38,c.w-4,c.h*.24,14,46,0,'#5a78b0');box(c.x,c.y+c.h*.12,c.w,c.h*.76,14,62,0,'#9aa3b8');
   const y=c.y+c.h/2,a=(x,h)=>P(c.x+x,y,h);poly('#ffcf33',a(-22,24),a(22,24),a(22,17),a(-22,17))}
-function drawCar(c){if(c.kind==='husk'){const u=1-c.life/1.1;cx.globalAlpha=Math.min(1,c.life*2);car3(c.x,c.y,c.w,c.h,c.hot>0?'#ff8a3d':'#555555',c.rot,Math.sin(u*Math.PI)*(c.lift||55),'#222');cx.globalAlpha=1}
+function drawCar(c){const d=PY-c.y;if(d>1500&&c.kind!=='husk'){cx.globalAlpha=clamp((1950-d)/400,0,1);drawCar2(c);cx.globalAlpha=1}else drawCar2(c)}
+function drawCar2(c){if(c.kind==='husk'){const u=1-c.life/1.1;cx.globalAlpha=Math.min(1,c.life*2);car3(c.x,c.y,c.w,c.h,c.hot>0?'#ff8a3d':'#555555',c.rot,Math.sin(u*Math.PI)*(c.lift||55),'#222');cx.globalAlpha=1}
   else if(c.kind==='truck')truck3(c);
   else if(c.kind==='car')car3(c.x,c.y,c.w,c.h,['#9aa3b5','#7e8ba3','#b3b0a6'][c.hue],c.stun>0?c.vx*.0015:0);
   else{const w=c.st==='wind'&&Math.floor(c.tm*16)%2;car3(c.x,c.y,c.w,c.h,w?'#ffffff':c.gold?'#ffc53d':g.heat>0&&Math.floor(g.t*6)%2?'#ff1a66':'#e5484d',clamp(c.vx*.0011,-.5,.5))}}
