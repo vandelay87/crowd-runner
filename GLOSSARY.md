@@ -29,8 +29,15 @@ What ends a run: the car hits traffic head on, or a rival slams it off the road.
 _Avoid_: Death, game over
 
 **Rush**:
-A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic without crashing. It starts by itself.
+A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic, and through rivals it rams from behind, without crashing. It starts by itself.
 _Avoid_: Boost, nitro, turbo
+
+**Combo**:
+Wrecks chained together before a timer runs out. Several rivals wrecked by one slam build it fastest. Traffic taken out along the way keeps it going but does not build it.
+_Avoid_: Streak, chain, pile-up
+
+**Multiplier**:
+The number a combo builds up, which multiplies the points for each wreck and for traffic taken out. It is lost when the combo ends.
 
 **Power-up**:
 A temporary advantage picked up during a run.
