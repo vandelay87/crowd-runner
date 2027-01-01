@@ -7,3 +7,4 @@ Throwaway code for issue #4. Never merge this branch. Each folder is one HTML fi
 - `barge/`: slam rivals with one heavy vehicle. **Verdict: this is the one.**
 - `barge-horizon/`: the same barge rules seen from behind the car (issue #9). The top button switches between high chase, low chase and top-down, even mid-run. **Verdict: keep the high chase view**, with bends and hills, and a touch faster than the "Faster" setting.
 - `run-end/`: how should a run end (issue #10)? The top button switches between the boost bar, one crash, one crash with a rush, and one crash with a save. **Verdict: one crash ends the run, and the bar earns a rush.**
+- `combos/`: how should combos score (issue #12)? The top button switches between both, one slam, streak and the old rule. Verdict: pending.
