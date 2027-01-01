@@ -21,7 +21,7 @@ A hard sideways hit, by the player or by a rival. A gentle touch is not a slam.
 _Avoid_: Barge, ram, shunt, attack
 
 **Wreck**:
-A rival destroyed by being knocked into something. It is what the player is always hunting for.
+A rival destroyed by being knocked into something, or by being rammed from behind during a rush. It is what the player is always hunting for.
 _Avoid_: Kill, takedown
 
 **Crash**:
