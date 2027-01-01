@@ -24,12 +24,20 @@ _Avoid_: Barge, ram, shunt, attack
 A rival destroyed by being knocked into something. It is what the player is always hunting for.
 _Avoid_: Kill, takedown
 
+**Crash**:
+What ends a run: the car hits traffic head on, or a rival slams it off the road. Only the player's car crashes; rivals are wrecked.
+_Avoid_: Death, game over
+
+**Rush**:
+A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic without crashing. It starts by itself.
+_Avoid_: Boost, nitro, turbo
+
 **Power-up**:
 A temporary advantage picked up during a run.
 _Avoid_: Modifier, upgrade, weapon
 
 **Run**:
-One play, from the start until the car is out. Every run starts equal.
+One play, from the start until the car crashes. Every run starts equal.
 _Avoid_: Level, attempt, game, race
 
 **Score**:
