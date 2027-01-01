@@ -1,19 +1,19 @@
 # crowd-runner
 
-An endless arcade game: one heavy vehicle barges its rivals off the road in pursuit of a high score. Theme-specific names will replace some of these once the theme is locked.
+An endless arcade game: one heavy car barges its rivals off the road in pursuit of a high score. Theme-specific names will replace some of these once the theme is locked.
 
 ## Language
 
-**Vehicle**:
-The one thing the player controls. The player never has to look away from it.
-_Avoid_: Car, player, hero
+**Car**:
+The one thing the player controls. The player never has to look away from it. Other cars on the road are always called rivals or traffic.
+_Avoid_: Vehicle
 
 **Rival**:
-A vehicle that hunts the player's and tries to slam it. It is there to be wrecked, not raced.
+A driver that hunts the player's car and tries to slam it. It is there to be wrecked, not raced.
 _Avoid_: Enemy, racer, opponent
 
 **Traffic**:
-Everything else on the road. It takes no side: it is a danger to the vehicle and to rivals alike.
+Everything else on the road. It takes no side: it is a danger to the car and to rivals alike.
 _Avoid_: Obstacle, civilian
 
 **Slam**:
@@ -24,12 +24,12 @@ _Avoid_: Barge, ram, shunt, attack
 A rival destroyed by being knocked into something. It is what the player is always hunting for.
 _Avoid_: Kill, takedown
 
-**Modifier**:
-A short-lived change to the vehicle, picked up during a run.
-_Avoid_: Power-up, upgrade, weapon
+**Power-up**:
+A temporary advantage picked up during a run.
+_Avoid_: Modifier, upgrade, weapon
 
 **Run**:
-One play, from the start until the vehicle is out. Every run starts equal.
+One play, from the start until the car is out. Every run starts equal.
 _Avoid_: Level, attempt, game, race
 
 **Score**:
