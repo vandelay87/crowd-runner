@@ -5,4 +5,4 @@ Throwaway code for issue #4. Never merge this branch. Each folder is one HTML fi
 - `core-loop/`: crowd, lanes and gates. Verdict: a bit boring.
 - `forge/`: forge units while a battle rages above. Verdict: liked, but too much to look at.
 - `barge/`: slam rivals with one heavy vehicle. **Verdict: this is the one.**
-- `barge-horizon/`: the same barge rules seen from behind the car (issue #9). The top button switches between high chase, low chase and top-down, even mid-run. Verdict: waiting on the owner.
+- `barge-horizon/`: the same barge rules seen from behind the car (issue #9). The top button switches between high chase, low chase and top-down, even mid-run. **Verdict: keep the high chase view**, with bends and hills, and a touch faster than the "Faster" setting.
