@@ -88,7 +88,7 @@ function bitPic(k,f,c=''){const a=f*Math.PI/4;return pix('b'+k+f+c,26,26,x=>{x.t
 function toss(k,x,y,o={}){bits.push({k,x:x+(Math.random()-.5)*20,y:y+(Math.random()-.5)*20,h:16,vx:(Math.random()-.5)*(o.v||300),vy:-60-Math.random()*(o.f||160),vh:130+Math.random()*(o.up||190),r:Math.random()*8,vr:(Math.random()-.5)*26,c:o.c||'',u:o.u||1,light:/paper|card|folder/.test(k),t:0})}
 function wreckage(e,size){const c=g.cars.filter(c=>c.kind==='husk').sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0],k=e.e==='end'?'player':c?skin(c):'cop',col=PAINT[k];boom(e.x,e.y,size);if(size>.85){boom(e.x+(Math.random()-.5)*50,e.y-10,size*.6,40,.09);for(let i=0;i<3;i++)wisp(e.x+(Math.random()-.5)*40,e.y,30,9,'grey',.9,(Math.random()-.5)*40,50)}
   for(const p of size>.85?['tyre','tyre','door','bonnet','bumper']:['tyre','bumper'])toss(p,e.x,e.y,{c:p==='door'||p==='bonnet'?col:''});
-  if(debris==='on'&&JUNK[k]&&e.e==='wreck')for(const j of JUNK[k])for(let n=0;n<2;n++)toss(j,e.x,e.y,{v:380,up:230,u:.95})}
+  if(debris==='on'&&JUNK[k])for(const j of JUNK[k])for(let n=0;n<2;n++)toss(j,e.x,e.y,{v:380,up:230,u:.95})}
 
 // ---- Pedestrians: a tourist, an old lady and an ice cream seller. Each has calm, panic, hit and flying drawings.
 const SKINC='#f4bd92';
@@ -126,7 +126,7 @@ function pedStep(dt){const V=PV();while(nextPed<g.dist+2800){const i=Math.round(
     if(q.st==='calm'||q.st==='panic'){for(const c of g.cars)if(c.kind==='husk'&&c.over&&Math.abs(PY-c.y-a)<(q.force?140:58)&&(q.side<0?c.x<q.x+34:c.x>q.x-34)&&Math.abs(c.x-q.x)<130){hitPed(q,c);break}}
     else{q.d+=q.vd*dt;q.x+=q.vx*dt;q.vh-=480*dt;q.h+=q.vh*dt;if(q.h<=0&&q.vh<0){q.h=0;if(q.st==='hit'){q.st=q.side<0&&q.x<L-88?'sea':'dazed';q.t=0;q.vx=0;if(q.st==='sea')noise(.3,.4,2600)}q.vd=Math.max(0,q.vd-V*1.1*dt)}}}
   peds=peds.filter(q=>q.d-g.dist>-130&&q.d-g.dist<4200&&!(q.st==='blood'&&q.t>1.3));for(const q of splats)q.t+=dt;splats=splats.filter(q=>q.d-g.dist>-130)}
-function drawPed(q){if(q.k==='tourist'&&(q.style||people)==='model'&&q.st!=='blood'&&q.st!=='sea')return drawModelPed(q);const a=q.d-g.dist,fl=q.side>0;if(a>2400)return;const U_=1.18;
+function drawPed(q){if((q.style||people)==='model'&&q.st!=='blood'&&q.st!=='sea')return drawModelPed(q);const a=q.d-g.dist,fl=q.side>0;if(a>2400)return;const U_=1.18;
   if(q.k==='seller'&&q.st!=='hit'&&q.st!=='dazed'&&q.st!=='sea'&&q.st!=='blood')blit(cartPic(),q.x+q.side*40,a+4,0,U_,.5,.97);
   if(q.st==='calm')return blit(pedPic(q.k,'calm'+(Math.floor(q.t*(q.k==='lady'?4:1.4))%(q.k==='tourist'?3:2)===1?1:0)),q.x,a,0,U_,.5,.97,fl);
   if(q.st==='panic')return blit(pedPic(q.k,'panic'),q.x,a,Math.abs(Math.sin(q.t*13))*9,U_,.5,.97,Math.floor(q.t*7)%2);

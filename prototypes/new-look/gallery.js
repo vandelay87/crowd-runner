@@ -5,13 +5,15 @@ const still=(len,ground,box,tick)=>({len,ground,box,tick}),inGame=(len,start,box
 const pedScene=(k,how)=>still(4.6,'#e6cf9c',[0,-78,190,200],(t,was)=>{const at=x=>was<x&&t>=x;if(at(0)){addPed(k,1,-10,how);peds[0].x=180;peds[0].st='posed'}const q=peds[0];if(!q)return;if(at(.01))q.st='calm';if(at(1.5))q.st='panic';if(at(2.4)){boom(q.x+14,PY+4,.8);hitPed(q);q.vx=0}
   if(t>1.9&&t<3){const u=(t-1.9)/1.1;return{type:'cop',x:180+150-u*300,y:PY+14,w:45,h:58,up:Math.sin(Math.min(1,u)*3.14)*46,rot:.3,roll:-u*9,husk:1}}});
 const wreckScene=k=>still(2.8,'#6b6b6b',[0,-38,200,200],(t,was)=>{const c={type:k,x:180,y:PY,w:45,h:58,up:0,rot:0,roll:0};if(was<.5&&t>=.5){g.cars=[{kind:'husk',skin:k,x:180,y:PY}];wreckage({e:'wreck',x:180,y:PY},1.1);g.cars=[]}if(t<.5)return c;const u=(t-.5)/1.1;return u<1?{...c,up:Math.sin(u*3.14)*60+6,rot:.3,roll:u*9+.01,husk:1}:null});
-// The old drawing on the left, the 3D model on the right, by the real road with a palm and a car.
-const sideBySide=tm=>({...still(5,'',[-100,-92,190,230],(t,was)=>{const at=x=>was<x&&t>=x;if(at(0)){g.dist=810;g.p.x=tx=112;g.cars=[{kind:'car',x:232,y:PY-150,vx:0,vy:0,w:45,h:58,hue:1}];for(const[x,s]of[[L-70,'drawn'],[L-28,'model']]){addPed('tourist',-1,g.dist+88);Object.assign(peds.at(-1),{x,style:s,t:0})}}
-  if(at(2))for(const q of peds)q.st='panic';if(at(3.2))for(const q of peds){q.force='comic';hitPed(q);q.vx=0;q.d=g.dist+88}}),world:1,tod:tm});
+// All three by the real road, with a palm and a car.
+const roadside=tm=>({...still(5,'',[0,-92,360,300],(t,was)=>{const at=x=>was<x&&t>=x;if(at(0)){g.dist=810;[['seller',R+40,170],['lady',L-26,200],['tourist',L-30,60]].forEach(([k,x,a])=>{addPed(k,x<180?-1:1,g.dist+a);Object.assign(peds.at(-1),{x,t:0})})}
+  if(at(2))for(const q of peds)q.st='panic';if(at(3.2))for(const q of peds){const d=q.d;q.force='comic';hitPed(q);q.vx=0;q.d=d}}),world:1,tod:tm});
+// A cop that does not look where it is going.
+const intoTraffic=k=>inGame(2.6,()=>{stage('edge');script=null;g.p.x=tx=120;g.cars=[{kind:'rival',skin:k,blind:1,x:190,y:PY+50,vx:0,vy:0,w:45,h:58,st:'close',tm:9,side:1,off:0,stun:0,touch:0,pack:1,idx:0,wob:0,ox:0},{kind:'car',x:192,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:0}]},[35,-60,260,240]);
 const CARBOX=[0,-20,200,150],SHOWS={
- 'Tourist: drawing (left) or 3D (right)':{'By day':sideBySide(0),'At sunset':sideBySide(1),'At night':sideBySide(2)},
+ 'People by the road':{'By day':roadside(0),'At sunset':roadside(1),'At night':roadside(2)},
  'People being hit':{'Tourist':pedScene('tourist','comic'),'Old lady':pedScene('lady','comic'),'Ice cream seller':pedScene('seller','comic'),'Tourist, blood':pedScene('tourist','blood'),'Old lady, blood':pedScene('lady','blood'),'Seller, blood':pedScene('seller','blood')},
- 'Wrecks':{'Cops':wreckScene('cop'),'Gang':wreckScene('gang'),'FBI':wreckScene('fbi'),'Explosion only':still(1.3,'#6b6b6b',[0,-30,120,110],(t,was)=>{if(was<.2&&t>=.2)boom(180,PY,1.1)})},
+ 'Wrecks':{'Cops':wreckScene('cop'),'Gang':wreckScene('gang'),'FBI':wreckScene('fbi'),'Cop drives into traffic':intoTraffic('cop'),'Explosion only':still(1.3,'#6b6b6b',[0,-30,120,110],(t,was)=>{if(was<.2&&t>=.2)boom(180,PY,1.1)})},
  'Your car':{'Turning':inGame(4,()=>stage('slalom'),CARBOX),'Lever pull':inGame(1.6,()=>stage('lever'),CARBOX),'Smoking':inGame(3,()=>{stage('lever');g.rush=0;g.boost=0;script=null;pull=-1;drag=.5},[0,-20,130,100]),'Crash':inGame(3.6,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.cars=[{kind:'car',x:184,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:1}]},[0,-50,240,220]),'Money spill':inGame(4,()=>{stage('slalom');givePower('spill')},[0,40,240,250])},
  'Day and night':{'A whole day in 20 seconds':inGame(20,()=>{stage('edge');g.cars=[];script=null;g.quiet=99},[0,-100,360,560])}
 };
@@ -30,4 +32,4 @@ function galShow(){const[x,y,w,h]=gal.s.box,c=gv(),W_=Math.min(LW,Math.round(w*l
 function galLabels(){for(const b of document.querySelectorAll('[data-show]'))b.className=gal&&b.dataset.show===gal.group+'|'+gal.name?'on':'';$('gpause').textContent=gPause?'Play':'Pause';$('gslow').textContent=gSpeed<1?'Normal speed':'Slow motion'}
 for(const G in SHOWS){const h=document.createElement('h3');h.textContent=G;$('shows').append(h);for(const n in SHOWS[G]){const b=document.createElement('button');b.textContent=n;b.dataset.show=G+'|'+n;b.onclick=()=>galOpen(G,n);$('shows').append(b)}}
 $('gpause').onclick=()=>{gPause=!gPause;galLabels()};$('gstep').onclick=()=>{gPause=true;gStep=1;galLabels()};$('gslow').onclick=()=>{gSpeed=gSpeed<1?1:.25;galLabels()};$('gclose').onclick=galClose;
-$('art').onclick=e=>{e.currentTarget.blur();if(!NL){PICK.nl('new');labels()}galOpen('Tourist: drawing (left) or 3D (right)','By day')};
+$('art').onclick=e=>{e.currentTarget.blur();if(!NL){PICK.nl('new');labels()}galOpen('People by the road','By day')};

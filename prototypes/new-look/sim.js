@@ -19,7 +19,7 @@ const E={throwEnds:460,rushLen:5,rushSpeed:1.35,rushWreck:14,rushMiss:4,saveWrec
 const COMBO=['both','pile','streak','old'];
 const C={win:{short:3,mid:4.5,long:6.5},shrink:.96,minWin:2,missAdd:1,seg:100/6,smash:50};
 const windowOf=g=>Math.max(C.minWin,C.win[g.o.win]*C.shrink**(g.mult-1));
-const DEF={power:true,chain:true,reels:'before',powLen:1,hurt:false,safe:false,end:'rush',combo:'both',win:'mid',packs:'drift',pileFill:true,smash:'score',missKeeps:true,wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:false,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
+const DEF={rearEnd:true,power:true,chain:true,reels:'before',powLen:1,hurt:false,safe:false,end:'rush',combo:'both',win:'mid',packs:'drift',pileFill:true,smash:'score',missKeeps:true,wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:false,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // NEW. Power-ups: seconds each lasts, before the length setting.
 const POWERS=['spill','cannon','gold'],POW={spill:6,cannon:5,gold:6};
@@ -139,7 +139,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
       if(c.st==='close'){if(near&&!rank)c.tm-=dt*(1+2*g.heat);if(c.tm<=0&&g.o.attack&&g.quiet<=0&&g.t>A.open+(soft(g)?2:0)){c.st='wind';c.tm=A.wind}}
       else if(c.st==='wind'){gx+=c.side*16;c.tm-=dt;if(c.tm<=0){c.st='lunge';g.lunges=(g.lunges||0)+1;g.first??=g.t;c.tm=.38;c.side=c.x<p.x?-1:1}}
       else{c.tm-=dt;c.vx+=-c.side*2600*dt;c.vx=clamp(c.vx,-430,430);if(c.tm<=0){c.st='close';c.tm=A.re+g.fr()*A.reR}}
-      if(c.st!=='lunge'){for(const o of g.cars)if((o.kind==='car'||o.kind==='truck')&&o.y<c.y&&c.y-o.y<(g.o.speed==='first'?190:Math.max(190,V*.4))&&Math.abs(o.x-c.x)<46){gx=o.x+(c.x<o.x?-1:1)*62;if(gx<L+18||gx>R-18)gx=o.x-(c.x<o.x?-1:1)*62;k=60}
+      if(c.st!=='lunge'){if(!c.blind)for(const o of g.cars)if((o.kind==='car'||o.kind==='truck')&&o.y<c.y&&c.y-o.y<(g.o.speed==='first'?190:Math.max(190,V*.4))&&Math.abs(o.x-c.x)<46){gx=o.x+(c.x<o.x?-1:1)*62;if(gx<L+18||gx>R-18)gx=o.x-(c.x<o.x?-1:1)*62;k=60}
         c.vx+=((gx-c.x)*k-c.vx*d)*dt;c.vx=clamp(c.vx,-300,300)}
       c.vy+=((gy-c.y)*A.pull-c.vy*5)*dt;const far=c.y<-200?1.5:1;c.vy=clamp(c.vy,-A.chase,A.chase*far)}
     c.x+=c.vx*dt;c.y+=c.vy*dt;
@@ -172,7 +172,10 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
       if(rel>(chain?(a.spinT>0||b.spinT>0?90:170):T.pin)&&(a.stun>0||b.stun>0)){const t=Math.max(a.touch,b.touch);if(t>0)a.touch>=b.touch?link(b,a):link(a,b);a.touch=b.touch=t;wreck(g,a,'pinball');wreck(g,b,'pinball')}
       else if(rel>0){const v=a.vx;a.vx=b.vx*.7;b.vx=v*.7}}
     else if(a.stun>0||b.stun>0||a.st==='lunge'){if(b.touch>0){if(!(a.touch>0))link(a,b);a.touch=1}b.vx+=a.vx*.4;b.stun=.5;const yours=a.touch>0;wreck(g,a,'traffic');if(yours)knock(g,b,a,s)}
-    else if(h.side)a.x+=s*h.ox;else{a.y+=(a.y<b.y?-1:1)*h.oy;a.vy=b.vy}}
+    else if(h.side)a.x+=s*h.ox;
+    // NEW (issue #26). A rival that drives into the back of traffic wrecks itself. You get nothing for it, unless your slam sent it there.
+    else if(g.o.rearEnd&&a.y>b.y&&a.y<H+20&&b.vy-a.vy>60){a.vx+=s*(70+g.fr()*90);a.lift=85;b.stun=.5;b.vy-=120;g.rearEnds=(g.rearEnds||0)+1;wreck(g,a,'traffic')}
+    else{a.y+=(a.y<b.y?-1:1)*h.oy;a.vy=b.vy}}
   for(const a of g.cars)if(a.kind==='husk'&&a.mine&&a.hot>0)for(const b of g.cars)if(b.kind==='car'&&Math.abs(a.vx-b.vx)>150&&hit(a,b))knock(g,b,a,a.x<b.x?1:-1);
   for(const d of g.drops){d.y+=V*.28*dt;if(Math.abs(d.x-p.x)<42&&Math.abs(d.y-p.y)<48){d.got=1;g.ev.push({e:'mod',k:d.k,x:p.x,y:p.y-60});if(d.k==='shock')shock(g);else g.mods[d.k]=T.mod}}
   g.drops=g.drops.filter(d=>!d.got&&d.y<H+30);
