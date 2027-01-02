@@ -74,7 +74,7 @@ let trail=[],yawNow=0;
 function wasAt(d){for(let i=trail.length-1;i>0;i--){const p=trail[i-1],q=trail[i];if(p.d<=d)return q.d>p.d?p.x+(q.x-p.x)*clamp((d-p.d)/(q.d-p.d),0,1):q.x}return null}
 function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64),rot=yawNow,sn=Math.sin(rot),cs=Math.cos(rot),nose=sn*20;
   // Each track starts at its own tyre, wherever the turn has put it, then eases into the line the car really drove.
-  const tyre=[-1,1].map(s=>({s,x:nose-sn*31+s*16*WIDE*(NL?carW:1)*cs-s*15*WIDE,a:-31*cs-s*16*WIDE*sn-7}));
+  const tyre=[-1,1].map(s=>({s,x:nose-sn*31+s*16*WIDE*(NL?carW*1.13:1)*cs-s*15*WIDE,a:-31*cs-s*16*WIDE*sn-7}));
   // The car is a flat picture, so near the road's edge its tyres are not quite where the road says. Nudge each flame's start to match.
   const mid=S(g.p.x+nose,0,0);for(const t of tyre){const q=S(g.p.x+t.s*15*WIDE+t.x,t.a,0);t.fix=mid[0]+(t.s*15*WIDE+t.x-nose)*q[2]-q[0]}
   for(let n=0;n<4;n++)for(let a=end;a<-8;a+=3){const x=wasAt(g.dist+Math.min(0,a+36));if(x===null)continue;const u=clamp((a+36)/(end+36),0,1),i=Math.floor((g.dist+a)/3);for(const{s,x:ox,a:top,fix}of tyre){if(a>top)continue;const ease=clamp(1-(top-a)/60,0,1),X=x+s*15*WIDE+ox*ease,w=(19-n*4.6)*(.75+u*.65)*(.75+.5*rnd(i,fl+s)),h=(30-n*7)*(.3+u*.6)*(.4+.9*rnd(i*3+s,fl+n)),b=S(X,a,0),t=S(X,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]+fix*ease-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}

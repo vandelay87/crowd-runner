@@ -17,19 +17,19 @@ const keyed=(K,z)=>{let i=0;while(i<K.length-2&&z>K[i+1][0])i++;const a=K[i],b=K
 // It slides across the seat in seven small steps, from -4.5 to 4.5, and tips a little as it goes.
 const SEAT={y:15,z:15,step:1.5},seatOf=i=>({x:i*SEAT.step,y:SEAT.y,z:SEAT.z,rot:[-.06,-.05*i/3,-.09*i/3]});
 const N_={
-wheels(b){for(const s of[-1,1]){b.wheel(s*17.5,6.5,-21,6.5,7,'#17171d','#ffffff');b.wheel(s*16.4,7,29,7,7.5,'#1d1d25','#ffffff')}},
+wheels(b){for(const s of[-1,1]){b.wheel(s*17.5,6.5,-21,6.5,7,'#17171d','#ffffff');b.wheel(s*18.6,7,28,7.2,8,'#1d1d25','#ffffff')}},
 body(b){const R='#ee1c2e',D='#8f0f22',I='#4a1730';b.turn(0,0,0,0,3.5,0,b=>{
-  // Width and height of the body along its length: a tapered nose, a slim waist, wide back wings and a rounded tail.
-  const K=[[-38,9,7.5],[-36.5,14.5,9],[-33,18,10.6],[-25,19.6,11.8],[-10,19,12.6],[3,18.3,12.4],[14,19.8,13.6],[24,20.8,14.8],[31,19.6,13.8],[35.5,16.4,11.4],[37.5,11.5,9.4]];
+  // Width and height of the body along its length: a tapered nose, a slim waist, back wings that flare out well past it (the owner wanted more OutRunners) and a rounded tail.
+  const K=[[-38,9,7.5],[-36.5,14.5,9],[-33,18,10.6],[-25,19.6,11.8],[-10,19,12.6],[2,18.2,12.4],[12,20.8,13.6],[22,23,14.9],[30,22.4,14],[35.5,18.8,11.6],[37.5,13.5,9.4]];
   const zs=[-38,-37.3,-36.5,-35,-33,-30,-27,-23,-19,-15,-14,-13.9,-9,-4,1,6,11,16,21,25,27,27.1,29,31,33.5,35.5,36.7,37.5];
   const P=zs.map(z=>{const[,w,y]=keyed(K,z),cab=z>-14&&z<27.05,d=cab?8:y+.5,e=cab?8:y+1.9,h=[[.86,2],[.97,4],[1,y*.5],[1,y*.62],[.985,y*.82],[.93,y*.95],[cab?.9:.84,y+.2],[cab?.875:.76,y+.2],[cab?.865:.74,d]];return[...h.map(([a,v])=>[-a*w,v,z]),[-.36*w,(d+e*2)/3,z],[0,e,z],[.36*w,(d+e*2)/3,z],...h.slice().reverse().map(([a,v])=>[a*w,v,z])]});
   const J=P[0].length;b.skin(P,(i,j)=>{const q=Math.min(j,J-2-j),cab=zs[i]>-14&&zs[i]<27;return q===0?D:q===2?'#f4f7fb':q>=7&&cab?I:q===6&&cab?'#ff5a64':R});
   for(const i of[0,P.length-1]){const s=i?1:-1;for(let j=0;j<J-1;j++){const n=[0,0,s];b.face([P[i][j],P[i][j+1],[0,7,zs[i]],[0,7,zs[i]]],[n,n,n,n],D,0)}}
-  for(const s of[-1,1]){b.ball(s*16,13.2,22,4.5,4.4,15,R).ball(s*14.6,10.8,35.2,5.3,4.3,2.6,CHROME).ball(s*14.6,10.8,36.2,4.5,3.6,2.1,'#5a0614',1).ball(s*14.6,10.8,37,3.7,2.8,2.1,'#ff1a1a',1).ball(s*14.2,11.6,38.6,1.3,1,.9,'#ffd0b0',1).ball(s*14,8.5,-36,4,2.8,2.2,'#fff6cf',1).ball(s*8.5,3.4,37.5,2,1.6,2,'#c4dcf0').ball(s*21,15.5,-10,2.6,2,1.6,CHROME)}
-  b.ball(0,5.6,36.4,18.5,2.3,2.9,CHROME).ball(0,4.6,-37,16.5,2.2,2.6,CHROME).box(-5,5,7.5,11,37,38.3,'#ffe9a8').box(-.7,.7,13.6,15.6,-34,-15,'#f4f7fb');
+  for(const s of[-1,1]){b.ball(s*18.4,13.4,22,4.4,4.5,14,R).ball(s*16.4,10.8,35.2,5.3,4.3,2.6,CHROME).ball(s*16.4,10.8,36.2,4.5,3.6,2.1,'#5a0614',1).ball(s*16.4,10.8,37,3.7,2.8,2.1,'#ff1a1a',1).ball(s*16,11.6,38.6,1.3,1,.9,'#ffd0b0',1).ball(s*14,8.5,-36,4,2.8,2.2,'#fff6cf',1).ball(s*8.5,3.4,37.5,2,1.6,2,'#c4dcf0').ball(s*21,15.5,-10,2.6,2,1.6,CHROME)}
+  b.ball(0,5.6,36.4,20.6,2.3,2.9,CHROME).ball(0,4.6,-37,16.5,2.2,2.6,CHROME).box(-5,5,7.5,11,37,38.3,'#ffe9a8').box(-.7,.7,13.6,15.6,-34,-15,'#f4f7fb');
   // A wraparound windscreen in a chrome frame.
   const arc=(y,dz,r=17.4)=>[...Array(13)].map((_,i)=>{const u=i/6-1;return[u*r,y,-17+u*u*6+dz]});b.skin([arc(12.4,0),arc(20.6,3.2,16.6)],(i,j)=>j===3||j===4?'#e2fbff':'#7fd8f8').skin([arc(20.4,3,16.8),arc(22.4,3.8,16.6)],'#ffffff');
-  for(const s of[-1,1])b.ball(s*9,13,3.5,7.4,7.5,2.6,'#fff0d0');b.ball(0,9,15,17,3,9,'#e8d3ac');b.box(-17.6,17.6,7,19,23.4,26.8,'#dcb87c',[.8,.3,.3]);for(let i=0;i<=16;i++)b.ball(-15.6+i*1.95,18.8,25.1,1.9,1.9,1.9,'#f0d4a0',0,6,8);for(const q of[-6,6])b.box(q-.45,q+.45,10,21,23,27.1,'#a87c46')})},
+  for(const s of[-1,1])b.ball(s*9,13,3.5,7.4,7.5,2.6,'#fff0d0');b.ball(0,9,15,17,3,9,'#e8d3ac');b.box(-17,17,7,18.6,23.4,26.8,'#dcb87c',[1,.3,.3]);for(let i=0;i<=16;i++){const u=i/8-1;b.ball(u*15.4,18.5-u**6*1.6,25.1,1.9,1.9,1.9,'#f0d4a0',0,6,8)}for(const q of[-6,6])b.box(q-.45,q+.45,10,21,23,27.1,'#a87c46')})},
 torso(b){b.ball(-9,22,-1.5,8.6,10.5,5.6,(x,y,z)=>{const h=rnd(Math.round(x*3.2)+Math.round(y*3.4)*7+(z>0?40:0),3);return h<.2?'#ff3d9a':h<.38?'#18b7a6':'#ffd21f'}).ball(-9,31,-1.5,3.6,4,3.4,'#e5a273')},
 // Everything about the head scales with r, so its size is one number.
 head(b,r){const y=31.5+r*.9;b.turn(0,0,0,-9,y,-2,b=>{b.ball(0,0,0,r,r*1.02,r,(x,v,z)=>z>-.05||v>.3?'#b9601f':'#f2b688');
