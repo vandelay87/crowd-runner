@@ -34,7 +34,8 @@ player(){const b=new Build(),R='#e8202f',C='#f4f7fb',K='#fff0d0',I='#3a1226';whe
   // Front seats, and a wide back seat for the slot machine.
   for(const s of[-1,1])b.box(s*9-7,s*9+7,11,19,0,3.5,K,[1,0,0]);b.box(-18,18,11,16,23,27,K,[.5,0,0]);
   // The driver: loud shirt, arm on the door, head well clear of the windscreen.
-  return b.box(-15,-3.5,11,23,-6,0,'#ffd21f',[1.5,0,0]).box(-13.5,-10.5,21,23.4,-5,.5,'#ff3d9a').box(-8,-5,21,23.4,-5,.5,'#18b7a6').box(-13.5,-5,22,28,-6,1,'#f2b688').box(-15.2,-3.3,24,27,-3,0,'#f2b688').box(-14.3,-4.2,26.5,33,-7,1.8,'#5a3018',[1,1,1]).box(-22.5,-14,14,18,-6,-1,'#ffd21f').box(-23.5,-19,14,17.5,-12,-5,'#eeb083')},
+  // Sitting up high enough to show over the slot machine from the lowest camera.
+  return b.box(-15,-3.5,11,29,-6,0,'#ffd21f',[1.5,0,0]).box(-13.5,-10.5,27,29.4,-5,.5,'#ff3d9a').box(-8,-5,27,29.4,-5,.5,'#18b7a6').box(-13.5,-5,28,34,-6,1,'#f2b688').box(-15.6,-2.9,30,33.5,-3,0,'#f2b688').box(-14.3,-4.2,32,39,-7,1.8,'#5a3018',[1,1,1]).box(-22.5,-14,14,18,-6,-1,'#ffd21f').box(-23.5,-19,14,17.5,-12,-5,'#eeb083')},
 // Its own model, so it gets its own outline and looks dropped in, not built in.
 slot(rot){return new Build().turn(...rot,SLOT.x,SLOT.y,SLOT.z,b=>{const G='#ffb41f',V='#5a24b8';
     b.box(-20,20,0,21,-5,4,G).box(-20,20,21,28,-5,4,V,[1,0,0]).box(-11,11,28,30,-4,4,G,[2,0,0]).box(-20,20,0,3,4,6.5,G).box(-19.6,19.6,3,20,4,4.6,'#1c1020').box(-20,20,20,21,-5,5.5,'#fff3b0');

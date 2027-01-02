@@ -10,12 +10,13 @@ const PHASES=[
 ].map(p=>{const o={};for(const k in p){const v=p[k];o[k]=typeof v==='string'?rgb(v):Array.isArray(v)&&typeof v[0]==='string'?v.map(rgb):v}return o});
 function palette(t){const i=Math.min(1,Math.floor(t)),u=t-i,a=PHASES[i],b=PHASES[i+1],o={};for(const k in a){const x=a[k],y=b[k];o[k]=typeof x==='number'?x+(y-x)*u:Array.isArray(x[0])?x.map((v,j)=>mixA(v,y[j],u)):mixA(x,y,u)}return o}
 let pal=palette(0),tod=0;
-// The camera. Four heights to compare. The car keeps its size, so a lower camera shows more sky and a flatter road.
-const CAMS={high:314,medium:255,low:205,lowest:155};let view='medium';
+// The camera. Two heights to compare; high and medium were dropped. LIFT moves the car and the horizon up together, to leave room
+// for a thumb: it costs sky, never road. The car keeps its size, so a lower camera shows more sky and a flatter road.
+const CAMS={low:205,lowest:155},LIFT={low:0,middle:80,high:140};let view='lowest',spot='middle';
 let VW=360,VH=640,cam={h:314,D:260,f:273,hor:170},camx=180,b0=0,b1=0,e0=0,e1=0;
 const ramp=s=>{const u=clamp(s/2500,0,1);return u*u*(3-2*u)};
 const bend=s=>ramp(s)*(250*Math.sin(s/900)+155*Math.sin(s/530+1)),hill=s=>ramp(s)*(70*Math.sin(s/700)+35*Math.sin(s/410+2));
-function aim(g){const u=clamp((road(g)-360)/900,0,1),D=260-85*u,ex=VH-640;cam={h:CAMS[view],D,f:D*1.05,hor:480-CAMS[view]*1.05+(314-CAMS[view])*.22+ex*.45};camx=180+(g.p.x-180)*.45;const d=g.dist;
+function aim(g){const u=clamp((road(g)-360)/900,0,1),D=260-85*u,ex=VH-640;cam={h:CAMS[view],D,f:D*1.05,hor:480-CAMS[view]*1.05+(314-CAMS[view])*.22+ex*.45-LIFT[spot]};camx=180+(g.p.x-180)*.45;const d=g.dist;
   b0=bend(d);e0=hill(d);b1=(bend(d+1)-bend(d-1))/2;e1=(hill(d+1)-hill(d-1))/2}
 // Position in front of the camera for a point `a` ahead of the car, and where that lands on screen.
 const wx=(x,a)=>x-camx+bend(g.dist+a)-b0-b1*a,wy=(h,a)=>h+hill(g.dist+a)-e0-e1*a;
