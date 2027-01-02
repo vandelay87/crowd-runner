@@ -58,10 +58,11 @@ function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('
     const wide=Math.min(28*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*28);ax.drawImage(rc,u,0,1,13,Math.round(mx-wide/2)+i,Math.round(my-6.5*z1+((Math.min(2,Math.floor(u/9))-1)*wide/3)*slope),1,13*z1)}}
   if((c.type==='cop'||c.type==='fbi')&&!c.husk&&a<1300){const b=perf*3%1>.5,o=S(c.x+(b?-8:8),a,c.type==='fbi'?28:34),r=(n>.5?44:30)*o[2]*lowS|0;ghostBox(b?'red':'blue',o[0]*lowS,o[1]*lowS-r/2|0,r,r)}}
 
-// Fine light lines roll up the back tyres, so they look like they are spinning. The two halves are offset, like real tread.
-// Up, because that is how the back of a wheel moves when you drive forwards. It stops when you crash.
-function tread(list,[x,y,z]){const turn=g.over?0:Math.floor(perf*(g.rush>0?24:15));ax.fillStyle=pal.night>.6?'#6d6d92':'#b6b6b6';
-  for(const[l,r,b,t]of list){const X0=Math.round(x+l*z),X1=Math.round(x+r*z),mid=Math.round((X0+X1)/2);for(let Y=Math.round(y+t*z);Y<=Math.round(y+b*z);Y++){const n=(Y+turn)%4;if(n===0)ax.fillRect(X0,Y,mid-X0,1);else if(n===2)ax.fillRect(mid,Y,X1-mid,1)}}}
+// Fine lines packed across the back tyres roll up them fast, so they look like they are spinning. Up, because that is how the back of
+// a wheel moves when you drive forwards. Soft greys slide between rows, so it reads as a blur, not as blinking dashes. Stops in a crash.
+const TREAD=[['#494949','#6d6d6d','#929292'],['#242449','#494949','#6d6d92']];
+function tread(list,[x,y,z]){const turn=g.over?0:perf*(g.rush>0?38:24),C=TREAD[pal.night>.6?1:0];
+  for(const[l,r,b,t]of list){const X0=Math.round(x+l*z),X1=Math.round(x+r*z);for(let Y=Math.round(y+t*z);Y<=Math.round(y+b*z);Y++){const n=Math.floor((.5+.5*Math.cos((Y+turn)/2.5*6.2832))*3.99);if(n){ax.fillStyle=C[n-1];ax.fillRect(X0,Y,X1-X0,1)}}}}
 
 // ---- Rush. The back wheels leave burning tracks that follow your steering and spread out behind. No fire at the front: the owner did not like it.
 const FIRE=['#ff4a1c','#ff9a1f','#ffe14d','#fffbe0'];
