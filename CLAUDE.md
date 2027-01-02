@@ -1,6 +1,6 @@
 # Super Spin Out
 
-Browser-based arcade getaway game, in planning. It was called crowd-runner until January 2027, so older issues and branches may use that name.
+Browser-based arcade getaway game, in planning.
 
 ## Agent skills
 
