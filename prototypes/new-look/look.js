@@ -126,7 +126,7 @@ function pedStep(dt){const V=PV();while(nextPed<g.dist+2800){const i=Math.round(
     if(q.st==='calm'||q.st==='panic'){for(const c of g.cars)if(c.kind==='husk'&&c.over&&Math.abs(PY-c.y-a)<(q.force?140:58)&&(q.side<0?c.x<q.x+34:c.x>q.x-34)&&Math.abs(c.x-q.x)<130){hitPed(q,c);break}}
     else{q.d+=q.vd*dt;q.x+=q.vx*dt;q.vh-=480*dt;q.h+=q.vh*dt;if(q.h<=0&&q.vh<0){q.h=0;if(q.st==='hit'){q.st=q.side<0&&q.x<L-88?'sea':'dazed';q.t=0;q.vx=0;if(q.st==='sea')noise(.3,.4,2600)}q.vd=Math.max(0,q.vd-V*1.1*dt)}}}
   peds=peds.filter(q=>q.d-g.dist>-130&&q.d-g.dist<4200&&!(q.st==='blood'&&q.t>1.3));for(const q of splats)q.t+=dt;splats=splats.filter(q=>q.d-g.dist>-130)}
-function drawPed(q){const a=q.d-g.dist,fl=q.side>0;if(a>2400)return;const U_=1.18;
+function drawPed(q){if(q.k==='tourist'&&(q.style||people)==='model'&&q.st!=='blood'&&q.st!=='sea')return drawModelPed(q);const a=q.d-g.dist,fl=q.side>0;if(a>2400)return;const U_=1.18;
   if(q.k==='seller'&&q.st!=='hit'&&q.st!=='dazed'&&q.st!=='sea'&&q.st!=='blood')blit(cartPic(),q.x+q.side*40,a+4,0,U_,.5,.97);
   if(q.st==='calm')return blit(pedPic(q.k,'calm'+(Math.floor(q.t*(q.k==='lady'?4:1.4))%(q.k==='tourist'?3:2)===1?1:0)),q.x,a,0,U_,.5,.97,fl);
   if(q.st==='panic')return blit(pedPic(q.k,'panic'),q.x,a,Math.abs(Math.sin(q.t*13))*9,U_,.5,.97,Math.floor(q.t*7)%2);
