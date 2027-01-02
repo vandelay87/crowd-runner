@@ -14,7 +14,7 @@ let pal=palette(0),tod=0;
 let VW=360,VH=640,cam={h:314,D:260,f:273,hor:170},camx=180,b0=0,b1=0,e0=0,e1=0;
 const ramp=s=>{const u=clamp(s/2500,0,1);return u*u*(3-2*u)};
 const bend=s=>ramp(s)*(250*Math.sin(s/900)+155*Math.sin(s/530+1)),hill=s=>ramp(s)*(70*Math.sin(s/700)+35*Math.sin(s/410+2));
-function aim(g){const u=clamp((road(g)-360)/900,0,1),D=260-85*u,ex=VH-640;cam={h:314,D,f:D*1.05,hor:134+ex*.45};camx=180+(g.p.x-180)*.45;const d=g.dist;
+function aim(g){const u=clamp((road(g)-360)/900,0,1),D=260-85*u,ex=VH-640;cam={h:314,D,f:D*1.05,hor:150+ex*.45};camx=180+(g.p.x-180)*.45;const d=g.dist;
   b0=bend(d);e0=hill(d);b1=(bend(d+1)-bend(d-1))/2;e1=(hill(d+1)-hill(d-1))/2}
 // Position in front of the camera for a point `a` ahead of the car, and where that lands on screen.
 const wx=(x,a)=>x-camx+bend(g.dist+a)-b0-b1*a,wy=(h,a)=>h+hill(g.dist+a)-e0-e1*a;

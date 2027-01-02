@@ -21,27 +21,25 @@ class Build{
 }
 const wheels=(b,x,z,r,hub='#c9d2dc')=>{for(const s of[-1,1])for(const t of z)b.wheel(s*x,r,t,r,7,'#17171d',hub);return b};
 // The slot machine's face, in its own space: used for the bulbs and the reels too.
-const SLOT={x:0,y:13,z:38,lean:-.12,s:1,bulbs:[...Array(7)].map((_,i)=>[-19.8+i*6.6,29.5+1.5*Math.sin(i/6*Math.PI)])};
+const SLOT={x:2.5,y:9,z:18,rot:[-.1,-.05,-.1],bulbs:[...Array(7)].map((_,i)=>[-13.2+i*4.4,22.7])};
 const M={
-player(){const b=new Build(),R='#e8202f',C='#f4f7fb',K='#fff0d0',I='#3a1226';wheels(b,20.5,[-36,32],9,'#ffffff');
-  // Bonnet, then a wide open cabin, then the slot machine at the very back.
-  b.box(-24,24,5,16,-60,52,R,[1,2,1]).box(-24.5,24.5,8.5,10.5,-56,50,C).box(-22.5,22.5,16,20,-59,-27,R,[2,5,0]).box(-4,4,20,21.3,-53,-28,C,[1,2,0]);
-  for(const s of[-1,1]){b.box(s*23-1.5,s*23+1.5,16,21,-27,30,R);b.box(s*22-2.5,s*22+2.5,16,31,44,55,R,[.8,4,-3]);b.box(s*22-2.4,s*22+2.4,15,26,54.5,56.5,'#ff3528',[0,0,0],1);b.box(s*17-4.5,s*17+4.5,10,15.5,-62,-59,'#fff6cf',[0,0,0],1);b.box(s*26.5-2.5,s*26.5+2.5,20,24,-25,-21,C)}
-  b.box(-25,25,5,9.5,52,57,C).box(-25,25,5,9.5,-63,-59.5,C).box(-19.5,19.5,16,18,44,53,R,[0,0,2]).box(-6,6,10.5,15,52,54,'#ffe9a8');
-  b.box(-21.5,21.5,15,16.4,-27,30,I).box(-21,21,16,21,-27,-21,I,[0,0,2]);
-  // An upright windscreen, so from behind you look through it: pale glass in a white frame.
-  b.box(-20,20,20,32,-28,-27,'#7fdcff').box(-22,22,32,34.5,-29,-26,C);for(const s of[-1,1])b.box(s*21-1.2,s*21+1.2,20,33,-29,-26,C);
-  // Two cream front seats.
-  for(const s of[-1,1])b.box(s*11-8,s*11+8,16,20,-16,-2,K).box(s*11-8.5,s*11+8.5,18,29,-2,3,K,[1,0,0]).box(s*11-4.5,s*11+4.5,29,32,-1,3,K,[1,0,0]);
-  // The driver: loud shirt, one arm on the door, far too relaxed.
-  b.box(-18,-5,18,32,-9,-2,'#ffd21f',[1.5,0,0]).box(-16,-7,32,40,-10,-1,'#e8a877').box(-17,-6,35.5,43,-10.5,0,'#2a1712',[1.5,0,1]).box(-26.5,-17,22,26.5,-9,-3,'#ffd21f').box(-28,-22.5,21.5,25.5,-17,-8,'#e8a877').box(-6,-2,22,26,-19,-6,'#ffd21f').box(-6,-2,22,26,-23,-19,'#e8a877').box(-16,-5,23,25,-22,-20,'#16101c');
-  // The slot machine: few big shapes, so the reels are the first thing you see.
-  b.turn(SLOT.lean,0,0,SLOT.x,SLOT.y,SLOT.z,b=>{const G='#ffb41f';
-    b.box(-25,25,0,24,-5,5,G).box(-25,25,24,36,-5,5,'#c8127a',[2,0,0]).box(-16,16,36,39.5,-4,5,G,[3,0,0]);
-    b.box(-25,25,0,3,5,8,G).box(-24,24,3,23,5,6,'#1c1020').box(-25,25,23,24.5,-5,7,'#fff3b0');
-    b.box(25,28.5,8,12,-3,3,C).box(27,29.5,10,29,-1.5,1.5,C).box(24,32.5,28,36.5,-4.2,4.2,'#ff2436',[1.5,1.5,1.5],1);
-    SLOT.bulbs.forEach(([x,y],i)=>b.box(x-2.4,x+2.4,y-2.4,y+2.4,5,6,'#ffe45c',[0,0,0],10+i))},SLOT.s);
-  return b},
+player(){const b=new Build(),R='#e8202f',C='#f4f7fb',K='#fff0d0',I='#3a1226';wheels(b,17,[-21,21],6.5,'#ffffff');
+  // Low and flat, and no bigger than the cars around it: bonnet, open cabin, boot.
+  b.box(-20,20,3,11,-35,35,R,[1,2,1]).box(-20.4,20.4,5,6.5,-33,33,C).box(-18.5,18.5,11,13,-34,-15,R,[1.5,4,0]).box(-3,3,13,13.8,-30,-15,C).box(-18.5,18.5,11,12.5,27,34,R,[1,0,2]);
+  b.box(-20.5,20.5,3,6.5,35,37.5,C).box(-20.5,20.5,3,6.5,-37.5,-35,C).box(-5,5,7,10.5,35,36,'#ffe9a8');
+  for(const s of[-1,1]){b.box(s*19-1,s*19+1,11,13.5,-15,27,R).box(s*18-2,s*18+2,11,16,22,36,R,[.5,9,-1]).box(s*13.5-5,s*13.5+5,7,10.5,35,36.5,'#ff3528',[0,0,0],1).box(s*14-4,s*14+4,7,10.5,-36.5,-34.5,'#fff6cf',[0,0,0],1).box(s*21.5-1.8,s*21.5+1.8,13,16,-13,-10,C)}
+  b.box(-18,18,10,11.3,-15,27,I);
+  // A short windscreen in a white frame.
+  b.box(-17,17,12,20,-15,-14,'#7fdcff',[1,0,0]).box(-18,18,20,21.8,-15.5,-13.5,C);
+  // Front seats, and a wide back seat for the slot machine.
+  for(const s of[-1,1])b.box(s*9-7,s*9+7,11,19,0,3.5,K,[1,0,0]);b.box(-18,18,11,16,23,27,K,[.5,0,0]);
+  // The driver: loud shirt, arm on the door, head well clear of the windscreen.
+  return b.box(-15,-3.5,11,23,-6,0,'#ffd21f',[1.5,0,0]).box(-13.5,-10.5,21,23.4,-5,.5,'#ff3d9a').box(-8,-5,21,23.4,-5,.5,'#18b7a6').box(-13.5,-5,22,28,-6,1,'#f2b688').box(-15.2,-3.3,24,27,-3,0,'#f2b688').box(-14.3,-4.2,26.5,33,-7,1.8,'#5a3018',[1,1,1]).box(-22.5,-14,14,18,-6,-1,'#ffd21f').box(-23.5,-19,14,17.5,-12,-5,'#eeb083')},
+// Its own model, so it gets its own outline and looks dropped in, not built in.
+slot(){return new Build().turn(...SLOT.rot,SLOT.x,SLOT.y,SLOT.z,b=>{const G='#ffb41f',V='#5a24b8';
+    b.box(-17.5,17.5,0,19,-5,4,G).box(-17.5,17.5,19,26.5,-5,4,V,[1,0,0]).box(-10,10,26.5,28.5,-4,4,G,[2,0,0]).box(-17.5,17.5,0,3.5,4,6.5,G).box(-16.7,16.7,3.5,17.8,4,4.6,'#1c1020').box(-17.5,17.5,17.8,19,-5,5.5,'#fff3b0');
+    b.box(17.5,20,6,9,-2,2,'#f4f7fb').box(19,21,7,21,-1,1,'#f4f7fb').box(17.3,22.7,20,25.5,-2.7,2.7,'#ff2436',[1,1,1],1);
+    SLOT.bulbs.forEach(([x,y],i)=>b.box(x-1.4,x+1.4,y-1.4,y+1.4,4,4.8,'#ffe45c',[0,0,0],10+i))})},
 cop(){const b=wheels(new Build(),16,[-20,20],7.5),K='#1a1f2e',W='#f2f5fa';
   b.box(-18,18,5,17,-33,33,K,[1,2,2]).box(-18.5,18.5,6,17,-11,13,W,[.8,0,0]).box(-16.5,16.5,17,29,-13,20,'#2b4468',[3,8,6]).box(-13.5,13.5,28.6,30.5,-5,14,W).box(-14,14,30.5,31.5,0,7,K);
   b.box(-13,-1,31,36,0,7,'#ff2a3c',[1,1,1],2).box(1,13,31,36,0,7,'#2f7bff',[1,1,1],3).box(-13,13,6,16,-37,-34,'#3a4254').box(-18,18,5,9,33,35.5,'#3a4254');
@@ -75,5 +73,5 @@ sign(){const b=new Build().box(-26,-22,0,60,-2,2,'#6c7488').box(22,26,0,60,-2,2,
 boat(){return new Build().box(-26,26,0,12,-9,9,'#ffffff',[-5,-2,-2]).box(-1,1,12,80,-1,1,'#8a5c34').box(0,26,18,76,-1,1,'#ff6a5c',[13,0,0])}
 };
 const MODELS={};for(const k in M)MODELS[k]=M[k]().geo();
-// Reel symbols, 11x11: seven, cherry, bar, coin.
-const SYM=[['RRRRRRRRRRR','RRRRRRRRRRR','RRRRRRRRRRR','RR.....RRR.','......RRR..','.....RRR...','....RRRR...','....RRR....','...RRRR....','...RRRR....','...RRRR....'],['......GGGG.','.....GGG...','....GG.G...','...G...G...','..G.....G..','.RRR...RRR.','RRRRR.RRRRR','RORRR.RORRR','RRRRR.RRRRR','RRRRR.RRRRR','.RRR...RRR.'],['...........','KKKKKKKKKKK','KYYYYYYYYYK','KKKKKKKKKKK','KKKKKKKKKKK','KYYYYYYYYYK','KKKKKKKKKKK','KKKKKKKKKKK','KYYYYYYYYYK','KKKKKKKKKKK','...........'],['...YYYYY...','.YYOOOOOYY.','.YOOOYOOOY.','YOOYYYYYOOY','YOOYOYOOOOY','YOOYYYYYOOY','YOOOOYOYOOY','YOOYYYYYOOY','.YOOOYOOOY.','.YYOOOOOYY.','...YYYYY...']],SC={R:'#e3202f',G:'#1f9a4a',K:'#1c1020',Y:'#e08a00',O:'#ffd94a'};
+// Reel symbols, 7x7: seven, diamond, coin, clover. Solid shapes in different colours, as thin ones are unreadable this small.
+const SYM=[['RRRRRRR','RRRRRRR','....RRR','...RRR.','..RRR..','..RRR..','..RRR..'],['...B...','..BLB..','.BLLBB.','BLLBBBB','.BBBBB.','..BBB..','...B...'],['..YYY..','.YOOOY.','YOOYOOY','YOOYOOY','YOOYOOY','.YOOOY.','..YYY..'],['..G.G..','.GGGGG.','.GGGGG.','..GGG..','.GGGGG.','.GG.GG.','...G...']],SC={R:'#e3202f',G:'#12a150',B:'#1f6fe5',L:'#9fe0ff',Y:'#e08a00',O:'#ffd94a'};

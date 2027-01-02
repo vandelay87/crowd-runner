@@ -1,4 +1,4 @@
-// PROTOTYPE. The rules from ../combos, unchanged except: the player's car is 100 long, not 64, to match its picture; cars thrown at an edge now go over it, and gold rivals are off.
+// PROTOTYPE. The rules from ../combos, unchanged except: cars thrown at an edge now go over it, and gold rivals are off.
 const W=360,H=640,L=28,R=332,PY=455,FAR=1400;
 const T={k:130,c:17,drain:3,drainUp:.05,wreck:18,crash:26,miss:2,slam:220,wallKill:260,mass:2.4,
   road0:360,roadUp:1.6,roadMax:640,traffic0:1.25,trafficMin:.6,combo:3,mod:8,gold:.14,respawn:1.2,hot:.35,pin:260};
@@ -23,7 +23,7 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const o_=o=>({...DEF,...o});
 function newGame(seed,opt){tune({...DEF,...opt});const g={seed,o:{...DEF,...opt},r:rng(seed),fr:rng(seed+9e6),t:0,dist:0,M:ENDS[o_(opt).end],boost:ENDS[o_(opt).end].crash?0:70,rush:0,rv:1,lastW:0,heat:0,saves:0,rushes:0,why:'',
-  p:{x:180,y:PY,vx:0,w:40,h:100,inv:0,stun:0},cars:[],drops:[],ev:[],mult:1,multT:0,multMax:1,combo:0,bestMult:1,piles:{},bestPile:0,smashPts:0,nextPack:1,mods:{spikes:0,heavy:0},
+  p:{x:180,y:PY,vx:0,w:40,h:64,inv:0,stun:0},cars:[],drops:[],ev:[],mult:1,multT:0,multMax:1,combo:0,bestMult:1,piles:{},bestPile:0,smashPts:0,nextPack:1,mods:{spikes:0,heavy:0},
   nextT:1.5,nextR:.3,score:0,s:{wreck:0,miss:0,bait:0},wrecks:0,crashes:0,how:{wall:0,traffic:0,pinball:0,spikes:0,shock:0,rear:0},over:false};
   g.nextT=1.5-FAR/(T.road0*.5);while(g.o.traffic&&g.nextT<=0){const n=g.cars.length,y=-g.nextT*T.road0*.5;spawnTraffic(g);for(const c of g.cars.slice(n)){c.y+=y;c.vy=T.road0*.5}g.nextT+=gap(g)}
   return g}
