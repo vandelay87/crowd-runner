@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, THROWAWAY. Question: does the slot machine make wrecks more exciting, or is it too much at once? (issue #18)
+Three variants, switchable with ?variant= or the first button: all (power-ups and chain reactions), crash (chain reactions only), before (neither). -->
+<html lang="en"><head><meta charset="utf-8">
+<title>Super Spin Out: slot machine</title>
+<meta name="claude:search" content="A throwaway arcade driving prototype drawn like a 90s arcade machine. Flick a red convertible with a slot machine on the back seat into police cars on a coast road. Three reels start a rush that pays out a money spill, a coin cannon or a solid gold car. Resembles OutRunners and Burnout.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b0714;color:#f4efff;font:16px/1.5 system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+#wrap{height:100dvh;display:flex;align-items:center;justify-content:center}#box{position:relative}
+canvas{position:absolute;inset:0;display:block}#px,#hud{image-rendering:pixelated}#hud{touch-action:none;user-select:none;-webkit-user-select:none}
+#dock{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:2px;background:#fff;border-radius:24px;padding:2px;z-index:2;box-shadow:0 2px 12px #0008}
+#dock button{min-height:42px;border:0;border-radius:22px;background:none;color:#16102a;font:600 13px system-ui,sans-serif;padding:0 9px;white-space:nowrap;cursor:pointer}#dock button:hover{background:#ece6fa}#mode{min-width:112px;background:#ffd34d!important}
+button:focus-visible{outline:3px solid #ff3ea5}
+#panel{position:fixed;inset:0;background:#0b0714f2;padding:20px;overflow:auto;z-index:3}#panel>div{max-width:520px;margin:auto}#panel button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;margin:0 6px 8px 0;border-radius:10px;border:1px solid #6a5a96;background:#241a40;color:#fff;cursor:pointer}#panel button.on{background:#ffd34d;color:#16102a}
+h2{margin:0 0 8px}h3{margin:20px 0 6px;font-size:16px}p{margin:0 0 10px}pre{white-space:pre-wrap;background:#1a1230;padding:12px;border-radius:8px;font-size:14px;margin:8px 0}
+</style></head><body>
+<div id="wrap"><div id="box"><canvas id="px"></canvas><canvas id="hud"></canvas></div></div>
+<div id="dock"><button id="mode"></button><button id="rush">Rush</button><button id="more">More</button></div>
+<div id="panel" hidden><div><h2>Slot machine prototype</h2><p>Drag or use the arrow keys to steer. Two wrecks light a reel. Three reels start a rush, and the rush pays out a power-up.</p>
+<button id="close">Back to the game</button>
+<h3>Try a power-up now</h3><button data-pow="spill">Money spill</button><button data-pow="cannon">Coin cannon</button><button data-pow="gold">Solid gold</button>
+<h3>Watch one crash</h3><button data-stage="edge">Over the edge</button><button data-stage="chain">Chain of three</button><button data-stage="spin">Back corner spin</button><button data-stage="roof">Over your roof</button><button data-stage="burst">Burst through</button>
+<h3>What is switched on (starts a new run)</h3><button data-mode="all">Everything</button><button data-mode="crash">Crashes only</button><button data-mode="before">Before</button>
+<h3>Reels stop (new run)</h3><button data-reels="before">As the rush ends, as a warning</button><button data-reels="after">After the rush</button>
+<h3>Power-up length (new run)</h3><button data-len="0.6">Short, 3 to 4s</button><button data-len="1">Medium, 5 to 6s</button><button data-len="1.6">Long, 8 to 10s</button>
+<h3>Flying wrecks</h3><button data-clear="solid">Solid</button><button data-clear="glass">See-through</button>
+<h3>Coins and fireworks in a rush</h3><button data-party="full">On</button><button data-party="calm">Off</button>
+<h3>Wrecks can end your run (new run)</h3><button data-hurt="off">No</button><button data-hurt="on">Yes</button>
+<h3>Practice: crashes do not end the run (new run)</h3><button data-safe="off">Off</button><button data-safe="on">On</button>
+<h3>Your runs</h3><pre id="runs">None yet</pre>
+<h3>Time of day (tap to change)</h3><button id="time"></button>
+<h3>Rush look</h3><button data-look="both">Fire and lines</button><button data-look="fire">Fire only</button><button data-look="lines">Lines only</button>
+<h3>Pixel size</h3><button data-grain="chunky">Chunky</button><button data-grain="medium">Medium</button><button data-grain="fine">Fine</button>
+<h3>Speed test</h3><p>Plays itself at night, with a rush, for about 10 seconds.</p><button id="test">Run the speed test</button><pre id="result">Not run yet</pre>
+<button id="watch">Watch it play itself</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="sim.js"></script><script src="effects.js"></script><script src="models.js"></script><script src="world.js"></script><script src="bake.js"></script><script src="render2d.js"></script><script src="game.js"></script>
+</body></html>
