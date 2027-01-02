@@ -36,6 +36,10 @@ _Avoid_: Feds, agents
 Everything else on the road. It takes no side: it is a danger to the car and to rivals alike.
 _Avoid_: Obstacle, civilian
 
+**Pedestrian**:
+Someone beside the road, never on it, who panics as the chase goes past. A wreck that leaves the road can hit one. Pedestrians are only for show and never affect the score.
+_Avoid_: Bystander, civilian, crowd
+
 **Roadblock**:
 Cop cars parked across the road with one gap to steer through. An arrow points to the gap in advance. A rush or the coin cannon can smash through it.
 _Avoid_: Barricade, blockade
