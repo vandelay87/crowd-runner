@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),hud=$('hud').getContext('2d');
 const TIMES=['auto','afternoon','sunset','night'],TN={auto:'Changes as you drive',afternoon:'Afternoon',sunset:'Sunset',night:'Night'},GRAIN={chunky:180,medium:240,fine:320};
 // What to compare. 'before' is the art style prototype's rules, 'crash' adds chain reactions, 'all' adds the power-ups too.
-const MODES={all:['Everything',{power:true,chain:true}],crash:['Crashes only',{power:false,chain:true}],before:['Before',{power:false,chain:false}]},PNAME={spill:'MONEY SPILL',cannon:'COIN CANNON',gold:'SOLID GOLD'},PSAY={spill:'SPINS CARS BEHIND',cannon:'3 COINS BLOW UP A CAR',gold:'RAMS BOUNCE OFF YOU'},PCOL={spill:'#7dff8a',cannon:'#ffd34d',gold:'#ffb91f'};
+const MODES={all:['Everything',{power:true,chain:true}],crash:['Crashes only',{power:false,chain:true}],before:['Before',{power:false,chain:false}]},PNAME={spill:'MONEY SPILL',cannon:'COIN CANNON',gold:'SOLID GOLD'},PSAY={spill:'SPINS CARS BEHIND',cannon:'3 HITS = BOOM',gold:'RAMS BOUNCE OFF YOU'},PCOL={spill:'#7dff8a',cannon:'#ffd34d',gold:'#ffb91f'};
 let mode='all',reels='before',len='1',clear_='solid',hurt='off',safe='off',party='full',cele=0,script=null,runs=[];
 const opts=()=>({...MODES[mode][1],reels,powLen:+len,hurt:hurt==='on',safe:safe==='on'});
 let look='both',slide={x:3,v:0,side:1},sparks=[],fwT=0,wasRush=false,mus=null;
