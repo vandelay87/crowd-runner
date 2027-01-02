@@ -77,7 +77,7 @@ A wreck made by slamming a rival into a hazard. It is worth more points than any
 _Avoid_: Signature wreck, special wreck
 
 **Crash**:
-What ends a run: the car hits traffic head on, hits a roadblock or spike strip, falls into a canyon, or is slammed off the road by a rival and the player does not steer back in time. Nothing can cause one during a rush. Only the player's car crashes; rivals are wrecked.
+What ends a run: the car hits traffic head on, drives into the back of a rival it has not just slammed, hits a roadblock or spike strip, falls into a canyon, or is slammed off the road by a rival and the player does not steer back in time. Nothing can cause one during a rush. Only the player's car crashes; rivals are wrecked.
 _Avoid_: Death, game over
 
 **Rush**:
