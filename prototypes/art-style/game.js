@@ -25,7 +25,7 @@ function skin(c){if(c.skin)return c.skin;if(c.kind==='truck')return c.skin='truc
 function sceneList(){const out=[];for(const c of g.cars){const t=skin(c),d=PY-c.y;if(d>3000)continue;if(c.kind==='husk'){const u=1-c.life/1.1,up=c.over?(c.x<180?150*u-420*u*u:150*Math.sin(u*2.4)):Math.sin(u*Math.PI)*(c.lift||55);out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:up+(Math.abs(Math.sin(c.rot||0))*14),rot:.3,roll:c.rot||.01,husk:1});continue}
     out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:0,rot:c.kind==='rival'?clamp(c.vx*.0011,-.5,.5):c.stun>0?c.vx*.0015:0,roll:0,flash:c.kind==='rival'&&c.st==='wind'&&Math.floor(c.tm*16)%2?'hit':''})}
   const p=g.p;if(g.over){const u=Math.min(1,since()/.9),off=g.why==='RAMMED OFF THE ROAD',d=p.x<180?-1:1;out.push({type:'player',x:p.x+(off?d*75*u:0),y:p.y,w:40*WIDE,h:66,up:Math.sin(u*Math.PI)*85+(u<1?8:0),rot:.35*d*u,roll:u<1?u*d*6.283:0,husk:u<1})}
-  else if(!(g.rush<=0&&p.inv>0&&Math.floor(p.inv*14)%2))out.push({type:'player',x:p.x,y:p.y,w:40*WIDE,h:66,up:0,rot:clamp(p.vx*.0009,-.45,.45),roll:0,flash:g.rush>0&&Math.floor(g.t*8)%4===0?'rush':''});return out}
+  else if(!(g.rush<=0&&p.inv>0&&Math.floor(p.inv*14)%2))out.push({type:'player',x:p.x,y:p.y,w:40*WIDE,h:66,up:0,rot:clamp(p.vx*.0013,-.56,.56),roll:0,flash:g.rush>0&&Math.floor(g.t*8)%4===0?'rush':''});return out}
 // ---- Score, bar and multiplier. Pixel styles use an 8x8 arcade font on the same coarse grid as the picture.
 let hs=1;const pixel=()=>true;
 function txt(s,x,y,z,c='#fff',al='center'){s=String(s);hud.textAlign=al;if(pixel()){const q=Math.max(1,Math.round(z*.78*hs/8))*8;hud.font=`${q}px "Press Start 2P",monospace`;x=Math.round(x*hs);y=Math.round(y*hs);if(al==='center'&&(s.length*q)%2)x+=.5;hud.fillStyle='#120a1e';const o=Math.max(1,q/8|0);for(const[a,b]of[[o,0],[-o,0],[0,o],[0,-o],[o,o]])hud.fillText(s,x+a,y+b);hud.fillStyle=c;hud.fillText(s,x,y)}
@@ -64,7 +64,7 @@ function frame(now){if(!$('panel').hidden){prev=now;requestAnimationFrame(frame)
   aim(g);const list=sceneList();draw2d(list);drawHud();if(warm.length){const q=warm.pop();sprite(...q)}
   if(bench)benchStep(raw,performance.now()-t0,dt);requestAnimationFrame(frame)}
 // Takes one picture a frame ahead of time, so the first hard turn does not stutter.
-let warm=[];function warmUp(){warm=[];for(const t of['player','slotL','slotM','slotR'])for(let y=-3;y<=3;y++){warm.push([t,y*.14,0,0,'']);if(t==='player')warm.push([t,y*.14,0,0,'rush'])}}
+let warm=[];function warmUp(){warm=[];for(const t of['player','slotL','slotM','slotR'])for(let y=-4;y<=4;y++){warm.push([t,y*.14,0,0,'']);if(t==='player')warm.push([t,y*.14,0,0,'rush'])}}
 // Everything the slot machine does: slide, spin, stop, pay out.
 const GOLD=['#ffd34d','#fff27a','#ffb91f'],PARTY=['#ff3ea5','#ffe14d','#3dffb0','#6af0ff','#ff7a2e','#ffffff'];
 function firework(x,y,n=22,v=70){const c=PARTY[Math.random()*6|0];for(let i=0;i<n;i++){const a=i/n*6.2832,k=v*(i%2?1:.6);sparks.push({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,t:0,T:.55+Math.random()*.3,r:3,c:i%3?c:'#fffbe0'})}}

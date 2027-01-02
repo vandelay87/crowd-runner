@@ -26,7 +26,7 @@ const INK={shade:'#120a1e',red:'#ff283c',blue:'#3c6eff',beam:'#ffe696',pink:'#ff
 function ghostBox(n,x0,y0,w,h){ax.fillStyle=pat[n];for(let i=0;i<h;i++){const v=(i+.5)/h*2-1,r=n==='shade'?1:n==='beam'?.45-.35*v:Math.sqrt(1-v*v),W_=Math.round(w*r);ax.fillRect(Math.round(x0-W_/2),y0+i,W_,1)}}
 function ghostAt(n,x,a,w,l){const p=S(x,a+l/2),q=S(x,a-l/2),y=p[1]*lowS|0;ghostBox(n,(p[0]+q[0])/2*lowS,y,w*(p[2]+q[2])/2*lowS,Math.min(300,Math.max(1,(q[1]-p[1])*lowS|0)))}
 let sky2=null,sky2key='';const ck=new Map();const C7=(c,m=1)=>{const k=Math.round(c[0]*m*7)*64+Math.round(c[1]*m*7)*8+Math.round(c[2]*m*7);let s=ck.get(k);if(!s)ck.set(k,s=css(snap(c.map(v=>v*m))));return s};
-function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lowS;if(key!==sky2key){sky2key=key;sky2=paintSky(lowS,true)}
+function draw2d(list){const you=list.find(c=>c.type==='player');if(you)yawNow=you.husk?0:Math.round(you.rot/.14)*.14;ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lowS;if(key!==sky2key){sky2key=key;sky2=paintSky(lowS,true)}
   const sx=Math.round(shakeX*lowS),sy=Math.round(shakeY*lowS);ax.setTransform(1,0,0,1,0,0);const hz=cam.hor+e1*cam.f;ax.fillStyle=C7(pal.top);ax.fillRect(0,0,LW,LH);ax.setTransform(1,0,0,1,sx,sy);ax.drawImage(sky2,Math.round((VW/2-b1*cam.f-SKYW/2)*lowS),Math.round((hz-HZ)*lowS));ax.fillStyle=C7(pal.sea[0]);
   const things=[];scenery((t,x,a,h)=>{things.push({a,f:()=>{if(a>2600&&t!=='boat')return;const p=S(x,a,h),s=sprite(t,t==='lamp'&&x>180?0:0,0,a);if(t==='lamp'&&x>180){ax.save();ax.scale(-1,1);ax.translate(-2*(p[0]*lowS|0),0);stamp(s,p[0],p[1],p[2]);ax.restore()}else stamp(s,p[0],p[1],p[2]);}});if(t==='lamp'&&pal.night>.6&&a<900)things.push({a:a+1,pool:1,f:()=>ghostAt(x>180?'cyan':'pink',x+(x>180?-45:45),a,120,110)})});
   for(const c of list)things.push({a:PY-c.y-c.h/2,f:()=>car2(c)});for(const q of parts)things.push({a:PY-q.y,f:()=>{const p=S(q.x,PY-q.y,q.h),z=Math.max(1,Math.round(q.r*1.3*p[2]*lowS));ax.fillStyle=q.c;ax.fillRect(p[0]*lowS|0,p[1]*lowS|0,z,z)}});
@@ -45,11 +45,12 @@ function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lo
   while(n<things.length){if(things[n].a>-(cam.D-64))things[n].f();n++}
   ax.fillStyle=C7(mixA(pal.fog,[1,1,1],.6));for(const q of streaks()){const p=S(q.x,q.a+q.len/2,q.h),t=S(q.x,q.a-q.len/2,q.h),n=Math.max(1,Math.abs(t[1]-p[1])*lowS|0);for(let i=0;i<n;i++)ax.fillRect((p[0]+(t[0]-p[0])*i/n)*lowS|0,p[1]*lowS+i|0,1,1)}
   ax.setTransform(1,0,0,1,0,0);if(g.rush>0&&look!=='fire')rushLines()}
-function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+4,a-4,c.w*1.18,c.h*1.15);
-  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);
+// Your car pivots at its back wheels when you steer, so the nose swings out like OutRunners and the back stays put. Looks only: what it hits is unchanged.
+function car2(c){const nose=c.type==='player'&&!c.husk?Math.sin(Math.round(c.rot/.14)*.14)*20:0,a=PY-c.y,p=S(c.x+nose,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+nose+4,a-4,c.w*1.18,c.h*1.15);
+  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x+nose*3.5,a+c.h/2+55,c.w*1.7,110);
   let s=sprite(c.type,c.rot,c.roll,a,c.flash,c.husk),q=stamp(s,p[0],p[1],p[2]);if(!q)return;
   // The slot machine is stamped on top. It rattles, and slides across the back seat as you turn.
-  if(c.type==='player'){const m=S(c.x+slide.x,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0;s=sprite(slide.x<-2?'slotL':slide.x>2?'slotR':'slotM',c.rot,c.roll,a,'',c.husk);q=stamp(s,m[0],m[1]-hop/lowS,m[2]);if(!q)return}
+  if(c.type==='player'){const m=S(c.x+nose+slide.x*Math.cos(c.rot),a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0;s=sprite(slide.x<-2?'slotL':slide.x>2?'slotR':'slotM',c.rot,c.roll,a,'',c.husk);q=stamp(s,m[0],m[1]-hop/lowS,m[2]);if(!q)return}
   if(s.bulbs){const[x,y,z]=q;s.bulbs.forEach(([X,Y],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:i+.5<U.uBulb.value;ax.fillStyle=on?'#ffff92':'#6d4900';const b=Math.max(2,Math.round(2.7*p[2]*lowS));ax.fillRect(x+X*z-b/2|0,y+Y*z-b/2|0,b,b)});const[A,B]=s.reel;const z1=Math.max(1,Math.round(39*p[2]*lowS/28)),slope=(B[1]-A[1])/(B[0]-A[0]||1),mx=x+(A[0]+B[0])/2*z,my=y+(A[1]+B[1])/2*z;
     // Whole pixels only, so the symbols stay sharp. Each reel steps up or down as one piece to follow the tilt, which keeps its symbol intact.
     const wide=Math.min(28*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*28);ax.drawImage(rc,u,0,1,13,Math.round(mx-wide/2)+i,Math.round(my-6.5*z1+((Math.min(2,Math.floor(u/9))-1)*wide/3)*slope),1,13*z1)}}
@@ -57,10 +58,15 @@ function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('
 
 // ---- Rush. The back wheels leave burning tracks that follow your steering and spread out behind. No fire at the front: the owner did not like it.
 const FIRE=['#ff4a1c','#ff9a1f','#ffe14d','#fffbe0'];
-let trail=[];
+let trail=[],yawNow=0;
 // Where the car was when it passed a point on the road, so the tracks bend as you steer.
 function wasAt(d){for(let i=trail.length-1;i>0;i--){const p=trail[i-1],q=trail[i];if(p.d<=d)return q.d>p.d?p.x+(q.x-p.x)*clamp((d-p.d)/(q.d-p.d),0,1):q.x}return null}
-function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64);for(let n=0;n<4;n++)for(let a=end;a<-38;a+=3){const x=wasAt(g.dist+a+36);if(x===null)continue;const u=(a+36)/(end+36),i=Math.floor((g.dist+a)/3);for(const s of[-1,1]){const w=(19-n*4.6)*(.75+u*.65)*(.75+.5*rnd(i,fl+s)),h=(30-n*7)*(.3+u*.6)*(.4+.9*rnd(i*3+s,fl+n)),b=S(x+s*15*WIDE,a,0),t=S(x+s*15*WIDE,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}
+function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64),rot=yawNow,sn=Math.sin(rot),cs=Math.cos(rot),nose=sn*20;
+  // Each track starts at its own tyre, wherever the turn has put it, then eases into the line the car really drove.
+  const tyre=[-1,1].map(s=>({s,x:nose-sn*31+s*16*WIDE*cs-s*15*WIDE,a:-31*cs-s*16*WIDE*sn-7}));
+  // The car is a flat picture, so near the road's edge its tyres are not quite where the road says. Nudge each flame's start to match.
+  const mid=S(g.p.x+nose,0,0);for(const t of tyre){const q=S(g.p.x+t.s*15*WIDE+t.x,t.a,0);t.fix=mid[0]+(t.s*15*WIDE+t.x-nose)*q[2]-q[0]}
+  for(let n=0;n<4;n++)for(let a=end;a<-8;a+=3){const x=wasAt(g.dist+Math.min(0,a+36));if(x===null)continue;const u=clamp((a+36)/(end+36),0,1),i=Math.floor((g.dist+a)/3);for(const{s,x:ox,a:top,fix}of tyre){if(a>top)continue;const ease=clamp(1-(top-a)/60,0,1),X=x+s*15*WIDE+ox*ease,w=(19-n*4.6)*(.75+u*.65)*(.75+.5*rnd(i,fl+s)),h=(30-n*7)*(.3+u*.6)*(.4+.9*rnd(i*3+s,fl+n)),b=S(X,a,0),t=S(X,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]+fix*ease-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}
 // Anime rush lines: spikes that point in from the edges of the screen and leave the road ahead clear.
 function spike(x0,y0,x1,y1,w,col){ax.fillStyle=col;const dx=x1-x0,dy=y1-y0,L_=Math.hypot(dx,dy),n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))),flat=Math.abs(dx)>Math.abs(dy);for(let i=0;i<n;i++){const u=i/n,z=Math.max(1,Math.round(w*(1-u)));if(flat)ax.fillRect(x0+dx*u|0,y0+dy*u-z/2|0,1,z);else ax.fillRect(x0+dx*u-z/2|0,y0+dy*u|0,z,1)}}
 function rushLines(){const f=Math.floor(perf*14),X=LW/2,Y=(cam.hor+cam.h*.7)*lowS,far=Math.hypot(LW,LH)*.62;for(let i=0;i<46;i++){const an=(i+rnd(i,f))*6.2832/46,c=Math.cos(an),s=Math.sin(an),hole=.98+.34*rnd(i,f+9),x1=X+c*LW*.43*hole,y1=Y+s*LH*.40*hole;if(rnd(i,f+3)<.25||x1<0||x1>LW)continue;spike(X+c*far,Y+s*far,x1,y1,(8+rnd(i,f+5)*15)*(LW/240),i%4?'#ffffff':i%8?'#ffe14d':'#8fe9ff')}}
