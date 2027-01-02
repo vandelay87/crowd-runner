@@ -13,6 +13,8 @@ function react(e){const H1=['#ffd34d','#ff8a3d','#fff'];
   if(e.e==='spin'){noise(.16,.35,5000);tone(900,500,.25,.03,'sawtooth')}
   if(e.e==='shot'){tone(1500,1900,.05,.035);shake=Math.max(shake,1.5)}
   if(e.e==='coinhit'){burst(e.x,e.y,5,160,['#ffd34d','#fff27a']);tone(1900,2500,.07,.05)}
+  if(e.e==='blast'){burst(e.x,e.y,34,360,['#ffd34d','#fff27a','#ff8a3d','#fff']);rings.push({x:e.x,y:e.y,t:.4,m:120});shake=Math.max(shake,13);freeze=Math.max(freeze,.04);noise(.6,.4,1200);tone(120,35,.3,.35,'sine');navigator.vibrate?.(35)}
+  if(e.e==='clang'){burst(e.x,e.y,24,300,['#ffd34d','#fffbe0']);say(e.x,e.y-34,'CLANG!','#ffd34d',24);shake=Math.max(shake,10);tone(1250,1180,.5,.14,'triangle');tone(1870,1800,.4,.08,'triangle')}
   if(e.e==='ting'){burst(e.x,e.y,2,90,['#ffd34d']);tone(2600,2500,.04,.02)}
   if(e.e==='powend')tone(600,200,.25,.07)
   if(e.e==='boom'){burst(e.x,e.y,20,250,H1);noise(.2,.3,800)}

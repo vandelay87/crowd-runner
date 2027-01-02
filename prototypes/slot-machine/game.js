@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),hud=$('hud').getContext('2d');
 const TIMES=['auto','afternoon','sunset','night'],TN={auto:'Changes as you drive',afternoon:'Afternoon',sunset:'Sunset',night:'Night'},GRAIN={chunky:180,medium:240,fine:320};
 // What to compare. 'before' is the art style prototype's rules, 'crash' adds chain reactions, 'all' adds the power-ups too.
-const MODES={all:['Everything',{power:true,chain:true}],crash:['Crashes only',{power:false,chain:true}],before:['Before',{power:false,chain:false}]},PNAME={spill:'MONEY SPILL',cannon:'COIN CANNON',gold:'SOLID GOLD'},PCOL={spill:'#7dff8a',cannon:'#ffd34d',gold:'#ffb91f'};
+const MODES={all:['Everything',{power:true,chain:true}],crash:['Crashes only',{power:false,chain:true}],before:['Before',{power:false,chain:false}]},PNAME={spill:'MONEY SPILL',cannon:'COIN CANNON',gold:'SOLID GOLD'},PSAY={spill:'SPINS CARS BEHIND',cannon:'3 COINS BLOW UP A CAR',gold:'RAMS BOUNCE OFF YOU'},PCOL={spill:'#7dff8a',cannon:'#ffd34d',gold:'#ffb91f'};
 let mode='all',reels='before',len='1',clear_='solid',hurt='off',safe='off',party='full',cele=0,script=null,runs=[];
 const opts=()=>({...MODES[mode][1],reels,powLen:+len,hurt:hurt==='on',safe:safe==='on'});
 let look='both',slide={x:3,v:0,side:1},sparks=[],fwT=0,wasRush=false,mus=null;
@@ -28,7 +28,7 @@ const SKINS={car:['hatch','sedan','van']};
 function skin(c){if(c.skin)return c.skin;if(c.kind==='truck')return c.skin='truck';if(c.kind==='car')return c.skin=SKINS.car[c.hue];if(c.kind!=='rival')return c.skin='sedan';const r=c.pack%6;return c.skin=tod<.7?'cop':tod<1.5?(r%2?'gang':'cop'):['fbi','gang','fbi','cop','fbi','gang'][r]}
 function sceneList(){const out=[];for(const c of g.cars){const t=skin(c),d=PY-c.y;if(d>3000)continue;if(c.kind==='husk'){const u=1-c.life/1.1,up=c.over&&c.fl?0:c.over?(c.x<180?150*u-420*u*u:150*Math.sin(u*2.4)):Math.sin(u*Math.PI)*(c.lift||55);out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:up+(Math.abs(Math.sin(c.rot||0))*14),rot:.3,roll:c.rot||.01,husk:1});continue}
     if(c.spinT>0){out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:0,rot:c.yaw||0,roll:0,spin:1});continue}
-    out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:0,rot:c.kind==='rival'?clamp(c.vx*.0011,-.5,.5):c.stun>0?c.vx*.0015:0,roll:0,flash:c.kind==='rival'&&c.st==='wind'&&Math.floor(c.tm*16)%2?'hit':''})}
+    out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:0,rot:c.kind==='rival'?clamp(c.vx*.0011,-.5,.5):c.stun>0?c.vx*.0015:0,roll:0,flash:c.lit>0?'hit':c.kind==='rival'&&c.st==='wind'&&Math.floor(c.tm*16)%2?'hit':''})}
   const p=g.p;if(g.over){const u=Math.min(1,since()/.9),off=g.why==='RAMMED OFF THE ROAD',d=p.x<180?-1:1;out.push({type:'player',x:p.x+(off?d*75*u:0),y:p.y,w:40*WIDE,h:66,up:Math.sin(u*Math.PI)*85+(u<1?8:0),rot:.35*d*u,roll:u<1?u*d*6.283:0,husk:u<1})}
   else if(!(g.rush<=0&&p.inv>0&&Math.floor(p.inv*14)%2))out.push({type:'player',x:p.x,y:p.y,w:40*WIDE,h:66,up:0,rot:clamp(p.vx*.0013,-.56,.56),roll:0,flash:g.pow?.k==='gold'&&(g.pow.t>1.2||Math.floor(g.pow.t*8)%2)?'gold':g.rush>0&&Math.floor(g.t*8)%4===0?'rush':''});return out}
 // ---- Score, bar and multiplier. Pixel styles use an 8x8 arcade font on the same coarse grid as the picture.
@@ -45,7 +45,7 @@ function bar(){const big=g.rush>0||g.settle>0||cele>0,x0=VW/2-166,w=332/3,y=50,h
     else{rect(x,y,w-4,h,'#3a2a50');if(a>0){rect(x,y,(w-4)*a,h,K[i]);rect(x,y,(w-4)*a,5,'#ffffff');rect(x,y+h-5,(w-4)*a,5,'#92243f')}rect(x+w/2-3,y,3,h,'#120a1e');if(i===2&&f>=2.49&&fl)rect(x+w/2,y,w/2-4,h,'#92244a')}}
   if(g.rush>0)txt(g.stops?'RUSH ENDING':'RUSH!',VW/2,y+h+30,g.stops?20:fl?31:21,g.stops?(fl?'#ff4d52':'#ffffff'):fl?'#ffe14d':'#ffffff');
   // The power-up you won: its symbol, its name and the time left.
-  if(g.pow){const w=g.pow,Y=y+h+12,u=w.t/w.T,c=PCOL[w.k],z=Math.max(2,Math.round(2.6*hs)),low=w.t<1.3&&fl;rect(VW/2-118,Y,236,34,'#120a1e');hud.imageSmoothingEnabled=false;hud.drawImage(SYMC[POWERS.indexOf(w.k)],Math.round((VW/2-112)*hs),Math.round((Y+17)*hs-4.5*z),8*z,9*z);txt(PNAME[w.k],VW/2+16,Y+17,17,low?'#ff4d52':c);rect(VW/2-76,Y+23,186,6,'#3a2a50');rect(VW/2-76,Y+23,186*u,6,low?'#ff4d52':c)}}
+  if(g.pow&&!demo){const w=g.pow,Y=y+h+12,u=w.t/w.T,c=PCOL[w.k],z=Math.max(2,Math.round(2.6*hs)),low=w.t<1.3&&fl;rect(VW/2-118,Y,236,50,'#120a1e');txt(PSAY[w.k],VW/2,Y+44,10,'#ffffff');hud.imageSmoothingEnabled=false;hud.drawImage(SYMC[POWERS.indexOf(w.k)],Math.round((VW/2-112)*hs),Math.round((Y+17)*hs-4.5*z),8*z,9*z);txt(PNAME[w.k]+(w.hits?' x'+w.hits:''),VW/2+16,Y+17,w.hits?15:17,low?'#ff4d52':c);rect(VW/2-76,Y+23,186,6,'#3a2a50');rect(VW/2-76,Y+23,186*u,6,low?'#ff4d52':c)}}
 function drawHud(){hs=hud.canvas.width/VW;hud.clearRect(0,0,hud.canvas.width,hud.canvas.height);hud.textBaseline='alphabetic';
   for(const q of sparks)rect(q.x,q.y,q.r,q.r,q.t<.07?'#ffffff':q.c);
   for(const q of rings){const r=q.m*(1-q.t*1.6);hud.globalAlpha=pixel()?1:clamp(q.t*2,0,1);hud.strokeStyle='#fff';hud.lineWidth=(pixel()?3:5)*hs;hud.beginPath();for(let i=0;i<=24;i++){const t=P(q.x+Math.cos(i*Math.PI/12)*r,q.y+Math.sin(i*Math.PI/12)*r,10);hud.lineTo(t[0]*hs,t[1]*hs)}hud.stroke()}hud.globalAlpha=1;
@@ -82,7 +82,6 @@ function machine(dt){const p=g.p,s=slide;if(Math.abs(p.vx)>90)s.side=Math.sign(p
   const on=g.rush>0&&!g.over;if(on){trail.push({x:p.x,d:g.dist,t:perf});for(let i=g.stops;i<3;i++)reelPos[i]+=dt*(13+i*2.5);fwT-=dt;if(party==='full'&&Math.random()<dt*34)coins(1,230);if(party==='full'&&fwT<=0){fwT=.24;const L_=Math.random()<.5;firework(VW/2+(L_?-1:1)*(40+Math.random()*120),128+Math.random()*(cam.hor-90))}music()}
   else mus=null;trail=trail.filter(q=>perf-q.t<.9);
   if(wasRush&&!on)sparks=[];wasRush=on;cele-=dt;if(g.settle>0)for(let i=g.stops;i<3;i++)reelPos[i]+=dt*9;
-  if(g.pow?.k==='spill'&&!g.over)for(let i=0;i<2;i++)if(Math.random()<dt*40)parts.push({x:p.x+slide.x+(Math.random()-.5)*24,y:p.y+16,h:34,vh:120+Math.random()*130,vx:(Math.random()-.5)*160,vy:160+Math.random()*120,t:.6,r:4+Math.random()*3,c:['#2fb457','#b6ff9e','#d9ffd0'][i+Math.random()*2|0]});
   if(g.pow){for(let i=0;i<3;i++)reelPos[i]=POWERS.indexOf(g.pow.k);if(g.pow.k==='gold'&&Math.random()<dt*26)parts.push({x:p.x+(Math.random()-.5)*50,y:p.y+(Math.random()-.5)*50,h:10+Math.random()*26,vh:40,vx:0,vy:0,t:.3,r:3,c:'#fffbe0'})}
   for(const q of sparks){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=60*dt;q.vx*=1-1.5*dt}sparks=sparks.filter(q=>q.t<q.T).slice(-260);
   U.uT.value=perf;U.uBulb.value=Math.floor(g.boost/C.seg+.001);U.uRush.value=on?1:0;drawReels(on||cele>0||g.settle>0||g.pow?3:Math.floor(g.boost/C.seg/2+.001))}

@@ -48,17 +48,20 @@ const SPIN=1.2;
 function spinOut(g,c,s,v,chain,vy=-40){c.spinT=SPIN;c.spinD=s;c.stun=SPIN;c.touch=SPIN+.4;c.chain=chain;c.vx=s*v;c.vy=vy;c.st='close';c.tm=1+g.fr();g.spins++;g.ev.push({e:'spin',x:c.x,y:c.y,weak:chain.weak})}
 function powers(g,dt,V){const p=g.p,w=g.pow;
   if(w){w.t-=dt;w.n-=dt;
-    if(w.k==='spill')while(w.n<=0){w.n+=.009;g.bills.push({x:p.x+(g.fr()-.5)*24,y:p.y+36,vx:(g.fr()-.5)*420,r:g.fr()*6})}
+    if(w.k==='spill')while(w.n<=0){w.n+=.009;g.bills.push({x:p.x+(g.fr()-.5)*64,y:p.y+22,vx:(g.fr()-.5)*640,r:g.fr()*6,t:0})}
     if(w.k==='cannon')while(w.n<=0){w.n+=.09;g.shots=(g.shots||0)+1;g.coins.push({x:p.x+(g.shots%2?-7:7),y:p.y-34});g.ev.push({e:'shot'})}
     if(w.t<=0){g.pow=null;g.ev.push({e:'powend',k:w.k})}}
   // Cash lies on the road and slides away behind. Anyone who drives over it spins.
-  for(const b of g.bills){b.y+=V*dt;b.x+=b.vx*dt;if(b.y<p.y+125)for(const c of g.cars)if((c.kind==='rival'||c.kind==='car')&&!(c.spinT>0)&&c.y>p.y+24&&Math.abs(b.x-c.x)<c.w/2+4&&Math.abs(b.y-c.y)<30){
-      const s=Math.abs(c.x-p.x)>8?(c.x<p.x?-1:1):g.fr()<.5?-1:1;spinOut(g,c,s,300+g.fr()*160,{n:0,weak:'spill'},c.kind==='car'?V*.3:-40)}}
+  for(const b of g.bills){b.y+=V*dt;b.x+=b.vx*dt;b.t+=dt;if(b.y<p.y+95)for(const c of g.cars)if((c.kind==='rival'||c.kind==='car')&&!(c.spinT>0)&&c.y>p.y-14&&Math.abs(b.x-c.x)<c.w/2+4&&Math.abs(b.y-c.y)<30){
+      const s=Math.abs(c.x-p.x)>8?(c.x<p.x?-1:1):g.fr()<.5?-1:1;if(w)w.hits=(w.hits||0)+1;spinOut(g,c,s,300+g.fr()*160,{n:0,weak:'spill'},c.kind==='car'?V*.3:-40)}}
   g.bills=g.bills.filter(b=>b.y<H+60);
-  for(const b of g.coins){b.y-=1150*dt;for(const c of g.cars){if(c.kind==='husk'||Math.abs(b.x-c.x)>c.w/2+6||Math.abs(b.y-c.y)>c.h/2+12)continue;b.hit=1;
+  // Three coins blow a car up. Coins lean a little towards whoever is ahead.
+  for(const b of g.coins){b.y-=1150*dt;let aim=null;for(const c of g.cars)if(c.kind!=='husk'&&c.kind!=='truck'&&c.y<b.y&&b.y-c.y<520&&Math.abs(c.x-b.x)<62&&(!aim||c.y>aim.y))aim=c;if(aim)b.x+=clamp(aim.x-b.x,-260*dt,260*dt);for(const c of g.cars){if(c.kind==='husk'||Math.abs(b.x-c.x)>c.w/2+6||Math.abs(b.y-c.y)>c.h/2+12)continue;b.hit=1;
       if(c.kind==='truck'){g.ev.push({e:'ting',x:c.x,y:c.y+c.h/2});break}
-      const s=Math.abs(c.x-p.x)>10?(c.x<p.x?-1:1):c.x<180?-1:1;c.vx=s*Math.min(460,Math.max(0,c.vx*s)+330);c.stun=.8;c.touch=1.3;if(!c.chain||!c.chain.weak)c.chain={n:0,weak:'cannon'};if(c.kind==='rival'){c.st='close';c.tm=1}g.ev.push({e:'coinhit',x:b.x,y:b.y});break}}
-  g.coins=g.coins.filter(b=>!b.hit&&b.y>p.y-850)}
+      const s=Math.abs(c.x-p.x)>10?(c.x<p.x?-1:1):c.x<180?-1:1;c.hits=(c.hits||0)+1;c.lit=.07;c.vx+=s*25;
+      if(c.hits>=3){c.chain={n:0,weak:'cannon'};c.touch=1;g.ev.push({e:'blast',x:c.x,y:c.y});if(c.kind==='rival'){c.vx=s*200;wreck(g,c,'blast')}else{knock(g,c,c,s);if(g.pow)g.pow.hits=(g.pow.hits||0)+1}c.lift=95}
+      g.ev.push({e:'coinhit',x:b.x,y:b.y});break}}
+  g.coins=g.coins.filter(b=>!b.hit&&b.y>p.y-430)}
 // How a car flies when a rush hits it: over your roof, or burst aside. Trucks always burst, as they would cover the whole road.
 function fling(g,c,s){const roof=g.force?g.force==='roof':c.kind!=='truck'&&g.fr()<.4;c.fl=roof?'roof':'burst';g.kinds[c.fl]=(g.kinds[c.fl]||0)+1;if(roof){c.vx=s*g.fr()*50;c.vy=road(g)*.35;c.lift=170+g.fr()*40}else{c.vx=s*(300+g.fr()*240);c.vy=road(g)*.2;c.lift=45+g.fr()*40}}
 const goOver=c=>{c.over=1;c.life=1.1;c.hot=0;c.vx=(c.x<180?-1:1)*Math.max(280,Math.abs(c.vx))};
@@ -69,7 +72,7 @@ function spawnTraffic(g){const r=g.r,a=Math.floor(r()*4),two=r()<Math.min(.5,sof
   const mk=(i,truck,y)=>g.cars.push({kind:truck?'truck':'car',x:x(i),y,vx:0,vy:0,w:(truck?48:36)*WIDE,h:truck?116:58,stun:0,hue:Math.floor(g.fr()*3)});
   mk(a,tr,-80-FAR);if(two)mk(b,false,-80-FAR-r()*60)}
 // 'drift': rivals still arrive one at a time, at uneven moments, but usually pick the side where another already is.
-function spawnRival(g){const r=g.fr,near=g.o.packs==='drift'&&r()<.75&&g.cars.find(c=>c.kind==='rival'),side=near?near.side:r()<.5?-1:1,top=r()<.35,n=g.o.packs==='pack'?clamp(want(g),2,3):1,pack=g.nextPack++,off=(r()-.5)*(g.o.packs==='pack'?20:36);
+function spawnRival(g){const r=g.fr,near=g.o.packs==='drift'&&r()<.75&&g.cars.find(c=>c.kind==='rival'),side=near?near.side:r()<.5?-1:1,top=r()<.35&&g.pow?.k!=='spill',n=g.o.packs==='pack'?clamp(want(g),2,3):1,pack=g.nextPack++,off=(r()-.5)*(g.o.packs==='pack'?20:36);
   for(let i=0;i<n;i++)g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*(90+i*44),L+25,R-25),y:(top?-80-FAR:H+50)+(top?-1:1)*i*66,vx:0,vy:0,w:36*WIDE,h:58,
     st:'close',tm:A.wait+r()*A.waitR,side,off,stun:0,touch:0,pack,idx:i,wob:r()*7,ox:r()*16-4})}
 // A slam starts a chain. Everything that slam goes on to wreck shares it, however many cars it passes through.
@@ -82,8 +85,8 @@ function wreck(g,c,how,x=c.x){if(c.dead)return;const mine=c.touch>0||how==='spik
   c.dead=1;c.kind='husk';c.life=1.1;c.spin=(g.fr()-.5)*14;c.hot=g.o.chain?1:T.hot;if(how==='wall'){c.over=1;c.vx=(x<180?-1:1)*Math.max(280,Math.abs(c.vx)*.8)}else c.vx*=1.1;
   if(!mine||!c.chain)c.chain={n:0};c.mine=mine||bait;if(c.mine){g.wrecks++;const weak=c.chain.weak;
     // Wrecks made by cash or coins score and keep a combo going, but never build it or light the reels.
-    if(weak){const n=++c.chain.n,pts=100*g.mult;g.powW[weak]++;g.score+=pts;g.lastW=g.t;if(g.combo>0)g.multT=g.multMax=windowOf(g);g.ev.push({e:'wreck',x,y:c.y,pts,n,mult:g.mult,weak,how:c.spinT>0?'SPUN OUT':how==='wall'?'OVER THE EDGE':how==='traffic'?'INTO TRAFFIC':'PINBALL'});return}
-    if(g.pow?.k==='gold')g.powW.gold++;const{pts,n}=score(g,c);g.score+=pts;g.s[bait?'bait':'wreck']+=pts;g.lastW=g.t;fill(g,true,n);
+    if(weak){const n=++c.chain.n,pts=100*g.mult;g.powW[weak]++;if(g.pow&&weak==='cannon')g.pow.hits=(g.pow.hits||0)+1;g.score+=pts;g.lastW=g.t;if(g.combo>0)g.multT=g.multMax=windowOf(g);g.ev.push({e:'wreck',x,y:c.y,pts,n,mult:g.mult,weak,how:how==='blast'?'BLASTED':c.spinT>0?'SPUN OUT':how==='wall'?'OVER THE EDGE':how==='traffic'?'INTO TRAFFIC':'PINBALL'});return}
+    if(g.pow?.k==='gold'){g.powW.gold++;g.pow.hits=(g.pow.hits||0)+1}const{pts,n}=score(g,c);g.score+=pts;g.s[bait?'bait':'wreck']+=pts;g.lastW=g.t;fill(g,true,n);
     if(how in g.how)g.how[how]++;
     if(c.gold){const k=['spikes','heavy','shock'][Math.floor(g.fr()*3)];g.drops.push({x:clamp(c.x,L+30,R-30),y:Math.min(c.y,PY-70),k})}
     g.ev.push({e:'wreck',x,y:c.y,pts,n,mult:g.mult,how:bait?'BAITED':g.o.chain&&c.spinT>0?'SPUN OUT':g.o.chain&&how==='wall'?'OVER THE EDGE':c.fl==='roof'?'OVER THE ROOF':c.fl==='burst'?'BURST':{wall:'WRECKED',traffic:'INTO TRAFFIC',pinball:'PINBALL',spikes:'SHREDDED',shock:'BLASTED',rear:'SMASHED'}[how]})}
@@ -117,7 +120,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
   if(p.x<L+20||p.x>R-20){p.x=clamp(p.x,L+20,R-20);if(p.flung>0&&Math.abs(p.vx)>(g.M.crash?E.throwEnds:120)){p.flung=0;if(!g.M.crash)g.boost-=B.wall;else if(g.o.wallEnds){if(!survive(g,'RAMMED OFF THE ROAD'))return;p.inv=1.1}g.walled=(g.walled||0)+1;g.ev.push({e:'walled',x:p.x+(p.x<180?-20:20),y:p.y})}else if(Math.abs(p.vx)>260)g.ev.push({e:'scrape',x:p.x+(p.x<180?-20:20),y:p.y});p.vx*=-.2}
   g.nextT-=dt*(1+2*busy(g));if(g.nextT<=0){if(g.o.traffic&&g.quiet<=0)spawnTraffic(g);g.nextT+=gap(g)}
   g.nextR-=dt;if(g.nextR<=0&&g.quiet<=0&&g.cars.filter(c=>c.kind==='rival').length<(g.o.packs==='pack'?Math.max(1,want(g)-1):want(g)+(g.o.packs==='drift'&&g.t>8?1:0))){spawnRival(g);g.nextR=T.respawn*(g.o.packs==='pack'?1.6:g.o.packs==='drift'?.7+g.fr()*2:1)}
-  for(const c of g.cars){c.stun-=dt;if(c.spinT>0&&c.kind!=='husk'){c.spinT-=dt;c.yaw=c.spinD*(1-c.spinT/SPIN)*12.566}c.touch=(c.touch||0)-dt;
+  for(const c of g.cars){c.stun-=dt;c.lit=(c.lit||0)-dt;if(c.spinT>0&&c.kind!=='husk'){c.spinT-=dt;c.yaw=c.spinD*(1-c.spinT/SPIN)*12.566}c.touch=(c.touch||0)-dt;
     if(c.kind==='car'||c.kind==='truck'){if(c.stun<=0){c.vy+=(V*.5-c.vy)*4*dt;c.vx*=1-3*dt}
       if(!c.passed&&c.y>p.y+50){c.passed=1;const gap=Math.abs(c.x-p.x)-(c.w+p.w)/2;
         if(gap<16&&p.inv<=0){const q=10*g.mult;g.score+=q;g.s.miss+=q;fill(g,false);if(g.o.missKeeps&&g.combo>0&&g.o.combo!=='pile')g.multT=Math.min(g.multMax,g.multT+C.missAdd);g.ev.push({e:'miss',x:(c.x+p.x)/2,y:p.y+10})}}}
@@ -153,7 +156,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
         if(rel>T.slam){if(mine||c.st==='wind'){c.vx*=c.st==='wind'?1.3:1.1;c.stun=.6;c.st='close';c.tm=1+g.fr();c.vy+=(g.fr()-.5)*120;
             // A flick into the back corner spins it. Anywhere else it slides, further in a faster run.
             if(chain){if(p.y-c.y>22)spinOut(g,c,s,Math.max(280,Math.abs(c.vx)*.75),c.chain);else{c.stun=.95;c.vx*=(.85+.3*V/1250)*(gold?1.25:1)}}}
-          else if(gold){c.touch=1.8;c.chain={n:0};c.vx=s*520;c.stun=1;c.st='close';c.tm=1.5;g.ev.push({e:'slam',x:p.x+s*20,y:(p.y+c.y)/2,f:500});p.vx=-s*60}
+          else if(gold){g.ev.push({e:'clang',x:(p.x+c.x)/2,y:p.y});c.touch=1.8;c.chain={n:0};c.vx=s*520;c.stun=1;c.st='close';c.tm=1.5;g.ev.push({e:'slam',x:p.x+s*20,y:(p.y+c.y)/2,f:500});p.vx=-s*60}
           else{c.stun=.15;c.st='close';c.tm=1.2;if(!(p.ramT>0)){if(g.rush>0){c.touch=1;c.chain={n:0};wreck(g,c,'shock');continue}if(!g.M.crash)g.boost-=B.hurt;p.ramT=.6;g.rams=(g.rams||0)+1;if(B.shove){p.vx=-s*B.shove*(heavy?.5:1)*(1+.35*g.heat);p.stun=B.stun;p.flung=.5;g.ev.push({e:'ram',dir:-s,x:p.x,y:p.y})}}}
           g.ev.push({e:mine?'slam':'hurt',x:p.x+s*20,y:(p.y+c.y)/2,f:rel})}}
       else if(g.rush>0&&c.y<p.y){c.touch=1;c.chain={n:0};c.vx=s*(120+g.fr()*260);c.lift=110+g.fr()*90;if(chain)fling(g,c,s);const v=c.vx;wreck(g,c,'rear');if(chain)c.vx=v}
