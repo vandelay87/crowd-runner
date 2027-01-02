@@ -49,11 +49,11 @@ What ends a run: the car hits traffic head on, or a rival slams it off the road 
 _Avoid_: Death, game over
 
 **Rush**:
-A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic, and through rivals it rams from behind, without crashing. It starts by itself when the slot machine's bulbs are all lit, and is shown as the jackpot.
+A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic, and through rivals it rams from behind, without crashing. It starts by itself when the slot machine's three reels are all lit, and is shown as the jackpot.
 _Avoid_: Boost, nitro, turbo, jackpot
 
 **Slot machine**:
-What the driver stole, and why he is hunted. Wrecks light its bulbs; when all are lit, a rush starts and its reels spin until the rush ends, then stop on a power-up.
+What the driver stole, and why he is hunted. Wrecks light its three reels one after another; when all are lit, a rush starts and the reels spin until it ends, then stop on a power-up.
 _Avoid_: Fruit machine, one-armed bandit
 
 **Combo**:
