@@ -148,7 +148,7 @@ const flutter=(x,y,v=1)=>notes.push({x,y,h:24+Math.random()*16,vh:(70+Math.rando
 
 // ---- Everything above, moved and drawn.
 function lookReset(){booms=[];bits=[];wisps=[];notes=[];peds=[];splats=[];spills=[];nextPed=0;drag=0;lean.v=lean.x=yaw_.x=yaw_.v=bob.x=bob.v=0;pull=-1;if(typeof hairX!=='undefined')hairX=hairX.map(()=>0)}
-const lean={x:0,v:0},yaw_={x:0,v:0},bob={x:0,v:0},lever={x:0,v:0};let pull=-1,drag=0,hairX=[0,0,0,0,0,0],lastVx=0,puffN=0,PULL=.8,noteN=0;
+const lean={x:0,v:0},yaw_={x:0,v:0},bob={x:0,v:0},lever={x:0,v:0};let pull=-1,drag=0,hairX=[0,0,0,0,0,0],lastVx=0,puffN=0,PULL=.95,noteN=0;
 function lookStep(dt){const p=g.p,V=PV();pedStep(dt);
   for(const q of booms){q.t+=dt;q.y+=V*.07*dt;q.h+=26*dt}booms=booms.filter(q=>q.t<BOOMT);
   for(const q of bits){q.t+=dt;const air=q.h>0||q.vh>0;q.x+=q.vx*dt;q.y+=(q.vy+V*(air?.42:1))*dt;if(air){q.vh-=(q.light?300:560)*dt;if(q.light){q.vh=Math.max(q.vh,-75);q.vx+=Math.sin(q.t*9+q.r)*240*dt}q.h+=q.vh*dt;q.r+=q.vr*dt*(q.light?.45:1);if(q.h<=0){q.h=0;if(!q.light&&q.vh<-120){q.vh*=-.45;q.vx*=.7}else{q.vh=0;q.vx=q.vy=0}}}}bits=bits.filter(q=>q.y<PY+125).slice(-130);
@@ -186,19 +186,27 @@ function carNew(c){const rot=c.husk?c.rot:g.over?c.rot:yaw_.x,nose=c.husk?0:Math
   if(c.up>-3)ghostAt('soft',X+4,a-4,c.w*1.18*carW,c.h*1.15);
   if(c.husk){stamp(sprite('all2',c.rot,c.roll,a,'',1),p[0],p[1],p[2]);return}
   const cx=p[0]*lowS,dy=Math.round(bob.x),fl=c.flash,px=p[2]*lowS,put=(t,x=p[0],y=p[1])=>{const s=sprite(t,rot,0,a,fl);return{s,q:leanStamp(s,x,y,p[2],cx,dy)}},at=(o,...v)=>{const[A,B]=o.s.at(...v),x=o.q[0]+A*o.q[2];return[x,o.q[1]+B*o.q[2]+Math.round((x-cx)*lean.x)]};
-  stamp(sprite('wheels2',rot,0,a,fl),p[0],p[1],p[2]);const body=put('body2'),r=headR(+headSize),beat=!g.over&&Math.sin(perf*11)>.35?1:0;const torso=put('torso2');
-  const SK=fl==='gold'?'#ffdf6a':'#f2b688',SL=fl==='gold'?'#e8a81c':'#ffd21f',LN='#120a1e',arm=(pts,cut)=>{blob(pts,LN,1);blob(pts.slice(0,cut),SL);blob(pts.slice(cut),SK)};
+  // The lever pull. His arm is two bones that never change length, so when the lever is out of reach his body leans over instead.
+  const u=pull<0?0:pull/PULL,ease=v=>v*v*(3-2*v),e=pull<0?0:u<.3?ease(u/.3):u<.74?1:ease(Math.max(0,1-(u-.74)/.26)),down=u<.34?0:u<.52?((u-.34)/.18)**2:u<.72?1:Math.max(0,1-(u-.72)/.1),th=down*.95+lever.x*.5,sw=lever.x*.5,so=SEATS['slot2_'+clamp(Math.round(slide.x*.53/SEAT.step),-3,3)];
+  const LX=so.x+22,LY=so.y+7.5,LZ=so.z,UP=15,FORE=15,knob3=[LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)],rest3=[-4,24,-10],hand3=knob3.map((v,i)=>rest3[i]+(v-rest3[i])*e+(i===1?Math.sin(e*Math.PI)*7:0)),sh3=[.5,29,0].map((v,i)=>v+[4,-.5,3][i]*e);
+  {const d=Math.hypot(...hand3.map((v,i)=>v-sh3[i])),far=UP+FORE-.6;if(d>far)for(let i=0;i<3;i++)sh3[i]+=(hand3[i]-sh3[i])*(1-far/d)}
+  const tip=[sh3[0]-.5,sh3[2]]; // how far he leans: across, and back
+  stamp(sprite('wheels2',rot,0,a,fl),p[0],p[1],p[2]);const body=put('body2'),r=headR(+headSize),beat=!g.over&&Math.sin(perf*11)>.35?1:0;const tx_=p[0]+tip[0]*p[2],ty_=p[1]+tip[1]*.62*p[2],torso=put('torso2',tx_,ty_);
+  const SK=fl==='gold'?'#ffdf6a':'#f2b688',SL=fl==='gold'?'#e8a81c':'#ffd21f',LN='#120a1e',rod=(A,B,r0,r1)=>[0,1,2,3,4,5,6].map(i=>[A[0]+(B[0]-A[0])*i/6,A[1]+(B[1]-A[1])*i/6,(r0+(r1-r0)*i/6)*px]),arm=(pts,cut)=>{blob(pts,LN,1);blob(pts.slice(0,cut),SL);blob(pts.slice(cut),SK)};
   // Left arm: on the door, or up at his mouth with the cigarette.
-  const up=drag>1&&drag<2.6&&!g.over?Math.min(1,(drag-1)*6,(2.6-drag)*6):0,mixP=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],hand=mixP(at(body,-21.5,19,-7),at(torso,-9-r*1.15,31+r*.5,-6),up),sh=at(torso,-15.5,28,-1),el=at(body,-25,23,0);
-  arm(bone(sh,el,hand,2.9*px,2.2*px),5);ax.fillStyle='#ffffff';ax.fillRect(hand[0]-4|0,hand[1]-1|0,3,1);ax.fillStyle=Math.floor(perf*6)%3?'#ff7a1c':'#ffe14d';ax.fillRect(hand[0]-5|0,hand[1]-1|0,1,1);
+  const up=drag>1&&drag<2.6&&!g.over?Math.min(1,(drag-1)*6,(2.6-drag)*6):0,mixP=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],hand=mixP(at(body,-21.5,19,-7),at(torso,-9-r*1.15,31+r*.5,-6),up),sh=at(torso,-15.5,28,-1),el=at(body,-24,23,0);
+  arm([...rod(sh,el,3,2.7),...rod(el,hand,2.6,2.1)],4);ax.fillStyle='#ffffff';ax.fillRect(hand[0]-4|0,hand[1]-1|0,3,1);ax.fillStyle=Math.floor(perf*6)%3?'#ff7a1c':'#ffe14d';ax.fillRect(hand[0]-5|0,hand[1]-1|0,1,1);
   // The head turns into the corner a little before the car does, and nods to the music.
-  const hs_=sprite('head'+headSize,clamp(rot*1.35,-.62,.62),0,a,fl),hq=leanStamp(hs_,p[0],p[1]+beat/lowS,p[2],cx,dy),head={s:hs_,q:hq};
-  const si=clamp(Math.round(slide.x*.53/SEAT.step),-3,3),sk='slot2_'+si,so=SEATS[sk],hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0,slot=put(sk,p[0],p[1]-hop/lowS);
+  const hs_=sprite('head'+headSize,clamp(rot*1.35,-.62,.62),0,a,fl),hq=leanStamp(hs_,tx_-tip[0]*.3*p[2],ty_+beat/lowS,p[2],cx,dy),head={s:hs_,q:hq};
+  const sk='slot2_'+clamp(Math.round(slide.x*.53/SEAT.step),-3,3),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0,slot=put(sk,p[0],p[1]-hop/lowS);
   face_(slot,cx);
   // The lever swings loose in turns. When a rush starts he reaches back, still facing forward, and hauls it down.
-  const u=pull<0?0:pull/PULL,down=u<.28?0:u<.5?((u-.28)/.22)**2:u<.72?1:Math.max(0,1-(u-.72)/.1),th=down*1.35+lever.x*.5,sw=lever.x*.5,LX=so.x+22,LY=so.y+7.5,LZ=so.z,piv=at(slot,LX,LY,LZ),knob=at(slot,LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)),stick=bone(piv,mixP(piv,knob,.5),knob,1*px,1*px,8);
+  const piv=at(slot,LX,LY,LZ),knob=at(slot,LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)),stick=bone(piv,mixP(piv,knob,.5),knob,1*px,1*px,8);
   blob(stick,LN,1);blob(stick,'#dfe9f4');const kn=[[...knob,3.5*px]];blob(kn,LN,1);blob(kn,fl==='gold'?'#ffc81e':'#ff2436');blob([[knob[0]-1.2*px,knob[1]-1.2*px,1.1*px]],'#ffd0d0');
-  if(pull>=0){const e=u<.28?1-(1-u/.28)**3:u<.74?1:Math.max(0,1-(u-.74)/.26),s0=at(torso,-3,29,0),rest=at(body,2,22,-4),h=mixP(rest,knob,e),mid=[(s0[0]+h[0])/2,Math.min(s0[1],h[1])-(7-down*4)*px*e],b=bone(s0,mid,h,3.1*px,2.5*px,16);arm(b,6);blob([[h[0],h[1],3.4*px]],LN,1);blob([[h[0],h[1],3.4*px]],SK)}
+  if(pull>=0){const d3=hand3.map((v,i)=>v-sh3[i]),d=Math.max(4,Math.hypot(...d3)),n3=d3.map(v=>v/d),t=d/2,out_=Math.sqrt(Math.max(0,UP*UP-t*t)),pole=[.55,1,-.35],k=pole.reduce((q,v,i)=>q+v*n3[i],0),side=pole.map((v,i)=>v-k*n3[i]),sl=Math.hypot(...side)||1,el3=sh3.map((v,i)=>v+n3[i]*t+side[i]/sl*out_);
+    const W3=WIDE*carW,pt=q=>at(body,q[0]/W3,q[1],q[2]),s0=pt(sh3),el=pt(el3),h0=pt(hand3),h=mixP(h0,knob,e);
+    // Shirt sleeve to just above the elbow, then bare arm. The elbow is a little wider than the arm on either side of it.
+    arm([...rod(s0,el,3.5,2.8),[...el,2.9*px],...rod(el,h,2.7,2)],5);blob([[h[0],h[1],3.1*px]],LN,1);blob([[h[0],h[1],3.1*px]],SK);ax.fillStyle=fl==='gold'?'#c98a10':'#b8734a';ax.fillRect(Math.round(h[0]-2*px),Math.round(h[1]+.8*px),Math.round(4*px),1)}
   // The hair: one windswept mane from the crown of his head down to the tips. Each lock lies over the head first, then streams free.
   // The same wave runs the whole way, small at the crown and bigger at the ends.
   const HC=fl==='gold'?['#e8a81c','#ffdf6a','#b87a10']:['#b9601f','#e8a04a','#8a4214'],V=g.over?0:1,cy=31.5+r*.9,ON=4,strand=(s,n)=>{const out=[];for(let i=0;i<ON+6;i++){const wave=Math.sin(perf*15-i*.95+n*1.7)*V;

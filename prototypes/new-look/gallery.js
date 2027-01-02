@@ -15,13 +15,13 @@ const CARBOX=[0,-20,200,150],SHOWS={
  'People by the road':{'By day':roadside(0),'At sunset':roadside(1),'At night':roadside(2)},
  'People being hit':{'Tourist':pedScene('tourist','comic'),'Old lady':pedScene('lady','comic'),'Ice cream seller':pedScene('seller','comic'),'Tourist, blood':pedScene('tourist','blood'),'Old lady, blood':pedScene('lady','blood'),'Seller, blood':pedScene('seller','blood')},
  'Wrecks':{'Cops':wreckScene('cop'),'Gang':wreckScene('gang'),'FBI':wreckScene('fbi'),'Cop drives into traffic':intoTraffic('cop'),'Explosion only':still(1.3,'#6b6b6b',[0,-30,120,110],(t,was)=>{if(was<.2&&t>=.2)boom(180,PY,1.1)})},
- 'Your car':{'Turning':inGame(4,()=>stage('slalom'),CARBOX),'Lever pull':inGame(1.6,()=>stage('lever'),CARBOX),'Smoking':inGame(3,()=>{stage('lever');g.rush=0;g.boost=0;script=null;pull=-1;drag=.5},[0,-20,130,100]),'Crash into a cop':intoRival(),'Crash':inGame(3.6,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.cars=[{kind:'car',x:184,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:1}]},[0,-50,240,220]),'Money spill':inGame(4,()=>{stage('slalom');givePower('spill')},[0,40,240,250])},
+ 'Your car':{'Turning':inGame(4,()=>stage('slalom'),CARBOX),'Lever pull':inGame(1.6,()=>{stage('lever');script=null;tx=180;party='calm'},[0,-20,130,110]),'Lever pull while turning':inGame(1.6,()=>{stage('lever');party='calm'},CARBOX),'Smoking':inGame(3,()=>{stage('lever');g.rush=0;g.boost=0;script=null;pull=-1;drag=.5},[0,-20,130,100]),'Crash into a cop':intoRival(),'Crash':inGame(3.6,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.cars=[{kind:'car',x:184,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:1}]},[0,-50,240,220]),'Money spill':inGame(4,()=>{stage('slalom');givePower('spill')},[0,40,240,250])},
  'Day and night':{'A whole day in 20 seconds':inGame(20,()=>{stage('edge');g.cars=[];script=null;g.quiet=99},[0,-100,360,560])}
 };
 const gv=()=>$('view'),gx=()=>gv().getContext('2d');
 function galOpen(group,name){const s=SHOWS[group][name];gal={group,name,s,t:-1,was:-1};gPause=false;$('gallery').hidden=false;$('panel').hidden=true;$('dock').hidden=true;galStart();galLabels()}
-function galClose(){gal=null;$('gallery').hidden=true;$('dock').hidden=false;demo=true;fx.sound=false;reset()}
-function galStart(){const s=gal.s;gal.t=gal.was=-1e-6;if(s.start)s.start();else{demo=false;reset();g.cars=[];g.p.x=tx=180;g.dist=0;g.t=20}nextPed=1e9;peds=[];fx.sound=false}
+function galClose(){gal=null;party='full';$('gallery').hidden=true;$('dock').hidden=false;demo=true;fx.sound=false;reset()}
+function galStart(){const s=gal.s;party='full';gal.t=gal.was=-1e-6;if(s.start)s.start();else{demo=false;reset();g.cars=[];g.p.x=tx=180;g.dist=0;g.t=20}nextPed=1e9;peds=[];fx.sound=false}
 // Returns how much time the game should move this frame, after pausing, slowing and looping.
 function galTime(dt){let d=dt*gSpeed;if(gPause){d=gStep?1/30:0;gStep=0}gal.was=gal.t;gal.t+=d;if(gal.t>=gal.s.len){galStart();d=1/120}return d}
 function galStill(dt){const s=gal.s,was=gal.was;tod=s.tod||0;pal=palette(tod);aim(g);const extra=s.tick(gal.t,was);if(dt>0){lookStep(dt);partStep(dt)}
