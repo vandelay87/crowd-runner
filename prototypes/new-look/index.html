@@ -16,15 +16,20 @@ canvas{position:absolute;inset:0;display:block}#px,#hud{image-rendering:pixelate
 button:focus-visible{outline:3px solid #ff3ea5}
 #panel{position:fixed;inset:0;background:#0b0714f2;padding:20px;overflow:auto;z-index:3}#panel>div{max-width:520px;margin:auto}#panel button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;margin:0 6px 8px 0;border-radius:10px;border:1px solid #6a5a96;background:#241a40;color:#fff;cursor:pointer}#panel button.on{background:#ffd34d;color:#16102a}
 h2{margin:0 0 8px}h3{margin:20px 0 6px;font-size:16px}p{margin:0 0 10px}pre{white-space:pre-wrap;background:#1a1230;padding:12px;border-radius:8px;font-size:14px;margin:8px 0}
+#gallery{position:fixed;inset:0;background:#16102a;z-index:3;display:flex;flex-direction:column;align-items:center;padding:10px}#stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}#view{position:static;image-rendering:pixelated;border-radius:8px}
+#bar{width:100%;max-width:560px;height:6px;background:#3a2a50;border-radius:3px;margin:8px 0;overflow:hidden;flex:none}#seek{display:block;height:100%;width:0;background:#ffd34d}#gctl,#shows{width:100%;max-width:560px;flex:none}#shows{max-height:34vh;overflow:auto}#shows h3{margin:8px 0 4px}
+#gallery button{font:600 14px system-ui,sans-serif;min-height:44px;padding:0 12px;margin:0 6px 6px 0;border-radius:10px;border:1px solid #6a5a96;background:#241a40;color:#fff;cursor:pointer}#gallery button.on{background:#ffd34d;color:#16102a}
 </style></head><body>
 <div id="wrap"><div id="box"><canvas id="px"></canvas><canvas id="hud"></canvas></div></div>
-<div id="dock"><button id="mode"></button><button id="rush">Rush</button><button id="more">More</button></div>
+<div id="dock"><button id="mode"></button><button id="rush">Rush</button><button id="art">Animations</button><button id="more">More</button></div>
+<div id="gallery" hidden><div id="stage"><canvas id="view"></canvas></div><div id="bar"><i id="seek"></i></div><div id="gctl"><button id="gpause">Pause</button><button id="gstep">Next frame</button><button id="gslow">Slow motion</button><button id="gclose">Back to the game</button></div><div id="shows"></div></div>
 <div id="panel" hidden><div><h2>New look prototype</h2><p>Drag or use the arrow keys to steer. The yellow button swaps between the new and old look at any moment.</p>
 <button id="close">Back to the game</button>
 <h3>Watch one thing</h3><button data-stage="slalom">Car turning</button><button data-stage="lever">Lever pull while turning</button><button data-stage="spill">Money spill</button><button data-stage="chain">Three explosions</button>
 <h3>Wreck one of each group</h3><button data-stage="cop">Cops</button><button data-stage="gang">Gang</button><button data-stage="fbi">FBI</button>
 <h3>Pedestrians getting hit</h3><button data-stage="ped-tourist-comic">Tourist</button><button data-stage="ped-lady-comic">Old lady</button><button data-stage="ped-seller-comic">Ice cream seller</button><button data-stage="ped-lady-blood">Blood</button>
 <h3>To see it better</h3><button data-slowmo="off">Normal speed</button><button data-slowmo="on">Slow motion</button><button data-zoom="off">Normal size</button><button data-zoom="on">Close up</button>
+<h3>Your car's width</h3><button data-wide="1">As before</button><button data-wide="1.1">10% wider</button><button data-wide="1.2">20% wider</button>
 <h3>Driver's head</h3><button data-head="1.2">Smaller, 1.2x</button><button data-head="1.5">1.5x</button><button data-head="1.8">Bigger, 1.8x</button>
 <h3>Group debris</h3><button data-debris="on">On</button><button data-debris="off">Off</button>
 <h3>Blood when someone is hit</h3><button data-blood="never">Never</button><button data-blood="rare">1 in 7</button><button data-blood="often">Half</button><button data-blood="always">Always</button>
@@ -36,5 +41,5 @@ h2{margin:0 0 8px}h3{margin:20px 0 6px;font-size:16px}p{margin:0 0 10px}pre{whit
 <h3>Speed test</h3><p>Plays itself at night, with a rush, for about 10 seconds.</p><button id="test">Run the speed test</button><pre id="result">Not run yet</pre>
 <button id="watch">Watch it play itself</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="sim.js"></script><script src="effects.js"></script><script src="models.js"></script><script src="world.js"></script><script src="look.js"></script><script src="bake.js"></script><script src="render2d.js"></script><script src="game.js"></script>
+<script src="sim.js"></script><script src="effects.js"></script><script src="models.js"></script><script src="world.js"></script><script src="look.js"></script><script src="bake.js"></script><script src="render2d.js"></script><script src="game.js"></script><script src="gallery.js"></script>
 </body></html>

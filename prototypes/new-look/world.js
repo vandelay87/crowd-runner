@@ -19,7 +19,8 @@ const bend=s=>ramp(s)*(250*Math.sin(s/900)+155*Math.sin(s/530+1)),hill=s=>ramp(s
 function aim(g){const u=clamp((road(g)-360)/900,0,1),D=260-85*u,ex=VH-640;cam={h:CAMH,D,f:D*1.05,hor:480-CAMH*1.05+(314-CAMH)*.22+ex*.45-LIFT};camx=180+(g.p.x-180)*.45;const d=g.dist;
   b0=bend(d);e0=hill(d);b1=(bend(d+1)-bend(d-1))/2;e1=(hill(d+1)-hill(d-1))/2}
 // Position in front of the camera for a point `a` ahead of the car, and where that lands on screen.
-const wx=(x,a)=>x-camx+bend(g.dist+a)-b0-b1*a,wy=(h,a)=>h+hill(g.dist+a)-e0-e1*a;
+// Below your car the road runs straight on. Letting it keep bending there made the bottom of the screen curve outwards.
+const wx=(x,a)=>x-camx+(a<0?0:bend(g.dist+a)-b0-b1*a),wy=(h,a)=>h+(a<0?0:hill(g.dist+a)-e0-e1*a);
 function S(x,a,h=0){const k=cam.f/Math.max(30,cam.D+a);return[VW/2+wx(x,a)*k,cam.hor+(cam.h-wy(h,a))*k,k]}
 const P=(x,y,h=0)=>S(x,PY-y,h);
 const rnd=(i,n=0)=>{const v=Math.sin(i*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};

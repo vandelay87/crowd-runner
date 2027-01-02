@@ -34,6 +34,6 @@ function react(e){const H1=['#ffd34d','#ff8a3d','#fff'];
   if(e.e==='rush'){freeze=.08;shake=14;rings.push({x:e.x,y:e.y,t:.5,m:220});say(e.x,e.y-40,'RUSH','#8fe3ff',32);tone(200,1400,.5,.14,'sawtooth');noise(.5,.6,2500);navigator.vibrate?.(70)}
   if(e.e==='hunt'){say(e.x,e.y-50,'THEY SMELL FEAR','#ff5a5f',20);tone(160,110,.4,.14,'sawtooth')}
   if(e.e==='end'){freeze=.16;slow=.5;shake=26;flash=.3;burst(e.x,e.y,70,420,H1);noise(1,.9,900);tone(140,28,.7,.5,'sine');navigator.vibrate?.(160)}}
-const since=()=>(performance.now()-overAt)/1000;
+const since=()=>perf-overAt;
 // After the crash: the car tumbles, the road slows to a stop and everyone else drives on.
 function aftermath(dt){const V=road(g),u=Math.max(0,1-since()/1.1);g.dist+=V*u*dt;for(const c of g.cars){c.y-=V*.5*(1-u)*dt;c.x=clamp(c.x+c.vx*dt*.3,L+18,R-18)}}

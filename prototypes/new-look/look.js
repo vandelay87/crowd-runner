@@ -1,5 +1,5 @@
 // PROTOTYPE, THROWAWAY (issue #26). Everything that is new in the new look. The old look is still in the other files; NL switches between them.
-let NL=true,headSize='1.5',debris='on',blood='rare',font='press',sheet=false;
+let NL=true,headSize='1.5',debris='on',blood='rare',font='press',sheet=false,carW=1.1; // carW: how much wider your car is drawn. What it hits is unchanged.
 const YS=()=>NL?.05:.14; // how finely your car turns: about 3 degrees a picture, was 8
 
 // ---- Curved models. The old cars are flat-sided boxes; these have rounded surfaces that catch the light smoothly.
@@ -29,8 +29,8 @@ body(b){const R='#ee1c2e',D='#8f0f22',I='#4a1730';b.turn(0,0,0,0,3.5,0,b=>{
   for(const s of[-1,1])b.ball(s*9,13,3.5,7.4,7.5,2.6,'#fff0d0');b.ball(0,10.5,25,17,6.5,3,'#fff0d0')})},
 torso(b){b.ball(-9,22,-1.5,8.6,10.5,5.6,(x,y,z)=>{const h=rnd(Math.round(x*3.2)+Math.round(y*3.4)*7+(z>0?40:0),3);return h<.2?'#ff3d9a':h<.38?'#18b7a6':'#ffd21f'}).ball(-9,31,-1.5,3.6,4,3.4,'#e5a273')},
 // Everything about the head scales with r, so its size is one number.
-head(b,r){const y=31.5+r*.9;b.turn(0,0,0,-9,y,-2,b=>{b.ball(0,0,0,r,r*1.02,r,(x,v,z)=>z>-.05||v>.3?(Math.round(Math.atan2(x,z+.3)*7)%3===0?'#e0913c':'#b9601f'):'#f2b688');
-  for(const[x,z,h]of[[0,.1,.95],[-.45,0,.8],[.45,0,.8],[0,-.5,.9]])b.ball(x*r,h*r,z*r,r*.5,r*.36,r*.55,(a,b,c)=>Math.round(a*4+x*3)%3===0?'#e0913c':'#b9601f');for(const s of[-1,1])b.ball(s*r*1.02,-.14*r,-.12*r,r*.2,r*.28,r*.2,'#f2b688').box(s*r*1.04-.5,s*r*1.04+.5,.0*r,.16*r,-.95*r,-.1*r,'#15101f');b.box(-.85*r,.85*r,-.16*r,.16*r,-1.1*r,-.9*r,'#15101f')})},
+head(b,r){const y=31.5+r*.9;b.turn(0,0,0,-9,y,-2,b=>{b.ball(0,0,0,r,r*1.02,r,(x,v,z)=>z>-.05||v>.3?'#b9601f':'#f2b688');
+  b.ball(0,.3*r,.02*r,r*1.02,r*.86,r*1.02,'#b9601f');for(const s of[-1,1])b.ball(s*r*1.02,-.14*r,-.12*r,r*.2,r*.28,r*.2,'#f2b688').box(s*r*1.04-.5,s*r*1.04+.5,.0*r,.16*r,-.95*r,-.1*r,'#15101f');b.box(-.85*r,.85*r,-.16*r,.16*r,-1.1*r,-.9*r,'#15101f')})},
 slot(b,rot){b.turn(...rot,SLOT.x,SLOT.y,SLOT.z,b=>{const G='#ffb41f',V='#6a2bd0';
   b.box(-20,20,0,21,-5,4,G).box(-20,20,21,28,-5,4,V,[1,0,0]).ball(0,28,-.5,13,4.5,4.3,G).ball(0,29,2.2,5,2.6,3,'#ff3ea5',1).box(-20,20,0,3,4,6.5,G).box(-19.6,19.6,3,20,4,4.6,'#1c1020').box(-20,20,20,21,-5,5.5,'#fff3b0').box(20,22.5,5,10,-2.5,2.5,'#f4f7fb');
   SLOT.bulbs.forEach(([x,y],i)=>b.box(x-1.5,x+1.5,y-1.5,y+1.5,4,4.8,'#ffe45c',[0,0,0],10+i))})}
@@ -53,7 +53,7 @@ function blit(c,x,a,h,u,ax_=.5,ay_=.5,flip,cap=9){const p=S(x,a,h),z=u*Math.min(
 
 // ---- Explosions: seven drawings, held for a few frames each, like hand animation. Flash, fireball, fireball breaking up, curling smoke.
 const FRAMES=[.05,.07,.08,.1,.12,.14,.16],BOOMT=FRAMES.reduce((a,b)=>a+b);
-function boomPic(seed,f){return pix('boom'+seed+f,88,88,x=>{const C=44,R=(i,n)=>rnd(i+seed*31,n);
+function boomPic(seed,f){return pix('boom'+seed+f,112,112,x=>{const C=56,R=(i,n)=>rnd(i+seed*31,n);
   if(f===0){for(const[k,c]of[[1,'#ffd93b'],[.78,'#ffffff']]){const p=[];for(let i=0;i<18;i++){const a=i/18*6.2832+seed,r=(i%2?15:30+12*R(i,1))*k;p.push(C+Math.cos(a)*r,C+Math.sin(a)*r)}poly(x,c,...p)}return}
   const n=f<3?13:12,sp=[0,11,20,25,26,28,31][f],rr=[0,9,11,10.5,10,8.5,5.5][f],up=[0,0,2,4,7,11,15][f],L=[];
   for(let i=0;i<n;i++){const a=i/n*6.2832+R(i,2)*.7;L.push([C+Math.cos(a)*sp*(.75+R(i,3)*.5),C+Math.sin(a)*sp*.85*(.75+R(i,4)*.5)-up,rr*(.55+R(i,5)*.95),i])}if(f<5)for(let i=0;i<7;i++)L.push([C+(R(i,6)-.5)*sp*1.2,C+(R(i,7)-.5)*sp*1.1-up,rr*(.7+R(i,8)*.6),i+20]);
@@ -117,12 +117,12 @@ const splashPic=f=>pix('splash'+f,48,40,x=>{for(let i=0;i<7;i++){const u=i/6*2-1
 const starPic=f=>pix('star'+f,26,12,x=>{for(let i=0;i<3;i++){const a=f*.8+i*2.1,X=13+Math.cos(a)*9,Y=6+Math.sin(a)*3;poly(x,'#ffe14d',X,Y-3,X+1,Y-1,X+3,Y,X+1,Y+1,X,Y+3,X-1,Y+1,X-3,Y,X-1,Y-1)}});
 const KIND=['tourist','lady','seller'];
 function addPed(k,side,d,force){peds.push({k,side,x:side<0?L-46-Math.random()*16:R+40+Math.random()*16,d,h:0,st:'calm',t:Math.random()*3,rot:0,force})}
-const PV=()=>g.over?road(g)*Math.max(0,1-since()/1.1):road(g);
-function hitPed(q,c){const odds={never:0,rare:.15,often:.5,always:1}[blood],bad=q.force?q.force==='blood':Math.random()<odds,V=road(g);q.st=bad?'blood':'hit';q.t=0;q.vd=V*(bad?1.12:1.3);q.d=Math.max(q.d,g.dist+40);q.vx=q.side*(bad?0:q.k==='tourist'?75:12);q.vh=bad?60:300;shake=Math.max(shake,8);
+const PV=()=>gal&&!gal.s.start?0:g.over?road(g)*Math.max(0,1-since()/1.1):road(g);
+function hitPed(q,c){const odds={never:0,rare:.15,often:.5,always:1}[blood],bad=q.force?q.force==='blood':Math.random()<odds,V=gal?0:road(g);q.st=bad?'blood':'hit';q.t=0;q.vd=V*(bad?1.12:1.3);q.d=Math.max(q.d,g.dist+40);q.vx=q.side*(bad?0:q.k==='tourist'?75:12);q.vh=bad?60:300;shake=Math.max(shake,8);
   const Y=PY-(q.d-g.dist);if(bad){splats.push({x:q.x,d:q.d+20,t:0,s:Math.random()*3|0});for(let i=0;i<26;i++)parts.push({x:q.x,y:Y,h:26,vh:90+Math.random()*230,vx:(Math.random()-.5)*300,vy:-80+Math.random()*120,t:.5+Math.random()*.5,r:3+Math.random()*4,c:i%3?'#e0142a':'#8a0614'});toss({tourist:'camera',lady:'bag',seller:'cone'}[q.k],q.x,Y,{f:60});toss('hat',q.x,Y,{f:60});noise(.5,.25,600)}
   else{if(q.k==='seller'){q.goo=1;for(let i=0;i<16;i++)toss(['scoopP','scoopW','cone'][i%3],q.x,Y,{v:320,f:60})}if(q.k==='lady')toss('bag',q.x,Y);tone(900,1700,.18,.07);tone(1700,500,.5,.05,'triangle')}}
 function pedStep(dt){const V=PV();while(nextPed<g.dist+2800){const i=Math.round(nextPed);if(nextPed>300)addPed(KIND[Math.random()*3|0],Math.random()<.55?-1:1,nextPed);nextPed+=170+Math.random()*420}
-  for(const q of peds){q.t+=dt;const a=q.d-g.dist;if(q.st==='calm'&&a<620)q.st='panic';
+  for(const q of peds){q.t+=dt;const a=q.d-g.dist;if(q.st==='calm'&&a<620&&!gal)q.st='panic';
     if(q.st==='calm'||q.st==='panic'){for(const c of g.cars)if(c.kind==='husk'&&c.over&&Math.abs(PY-c.y-a)<(q.force?140:58)&&(q.side<0?c.x<q.x+34:c.x>q.x-34)&&Math.abs(c.x-q.x)<130){hitPed(q,c);break}}
     else{q.d+=q.vd*dt;q.x+=q.vx*dt;q.vh-=480*dt;q.h+=q.vh*dt;if(q.h<=0&&q.vh<0){q.h=0;if(q.st==='hit'){q.st=q.side<0&&q.x<L-88?'sea':'dazed';q.t=0;q.vx=0;if(q.st==='sea')noise(.3,.4,2600)}q.vd=Math.max(0,q.vd-V*1.1*dt)}}}
   peds=peds.filter(q=>q.d-g.dist>-130&&q.d-g.dist<4200&&!(q.st==='blood'&&q.t>1.3));for(const q of splats)q.t+=dt;splats=splats.filter(q=>q.d-g.dist>-130)}
@@ -144,7 +144,7 @@ const notePic=f=>pix('note'+f,30,22,x=>{x.translate(15,11);x.rotate([-.35,.1,.45
 const flutter=(x,y,v=1)=>notes.push({x,y,h:24+Math.random()*16,vh:(70+Math.random()*110)*v,vx:(Math.random()-.5)*170,t:0,s:Math.random()*6});
 
 // ---- Everything above, moved and drawn.
-function lookReset(){booms=[];bits=[];wisps=[];notes=[];peds=[];splats=[];spills=[];nextPed=0;lean.v=lean.x=yaw_.x=yaw_.v=bob.x=bob.v=0;pull=-1;if(typeof hairX!=='undefined')hairX=hairX.map(()=>0)}
+function lookReset(){booms=[];bits=[];wisps=[];notes=[];peds=[];splats=[];spills=[];nextPed=0;drag=0;lean.v=lean.x=yaw_.x=yaw_.v=bob.x=bob.v=0;pull=-1;if(typeof hairX!=='undefined')hairX=hairX.map(()=>0)}
 const lean={x:0,v:0},yaw_={x:0,v:0},bob={x:0,v:0},lever={x:0,v:0};let pull=-1,drag=0,hairX=[0,0,0,0,0,0],lastVx=0,puffN=0,PULL=.8,noteN=0;
 function lookStep(dt){const p=g.p,V=PV();pedStep(dt);
   for(const q of booms){q.t+=dt;q.y+=V*.07*dt;q.h+=26*dt}booms=booms.filter(q=>q.t<BOOMT);
@@ -160,7 +160,7 @@ function lookStep(dt){const p=g.p,V=PV();pedStep(dt);
   if(!over&&Math.abs(p.vx)>230||Math.abs(acc)>3800&&Math.abs(p.vx)>120&&!over){puffN+=dt*75;while(puffN>1){puffN--;for(const s of[-1,1])wisp(p.x+s*19-Math.sign(p.vx)*8,p.y+36+Math.random()*10,3,3+Math.random()*7,'white',.34+Math.random()*.22,-p.vx*.18+(Math.random()-.5)*50,34)}}
   if(pull>=0){pull+=dt;if(pull>PULL)pull=-1}
   // He takes a drag now and then, but never while his hand is needed.
-  drag+=dt;if(drag>9)drag=0;if(!over&&Math.random()<dt*(drag>1.5&&drag<2.4?22:2))wisp(...cigAt(),drag>1.5&&drag<2.4?1.9:1.1,'white',.5,(Math.random()-.5)*14,18);
+  drag+=dt;if(drag>9)drag=0;if(!over&&!(gal&&!gal.s.start)&&Math.random()<dt*(drag>1.5&&drag<2.4?22:2))wisp(...cigAt(),drag>1.5&&drag<2.4?1.9:1.1,'white',.5,(Math.random()-.5)*14,18);
   for(let i=0;i<hairX.length;i++)hairX[i]+=((i?hairX[i-1]*1.22:-p.vx*.0032)-hairX[i])*Math.min(1,dt*(15-i*1.4));
   const on=g.pow?.k==='spill';if(on){if(!spills.length||spills.at(-1)[2])spills.push([g.dist-20,g.dist,0]);spills.at(-1)[1]=g.dist;noteN+=dt*20;while(noteN>1){noteN--;flutter(p.x+(Math.random()-.5)*44,p.y+22)}}else if(spills.length)spills.at(-1)[2]=1;spills=spills.filter(s=>s[1]>g.dist-400);
   for(const c of g.cars)if(c.spinT>0&&c.chain?.weak==='spill'&&Math.random()<dt*26)flutter(c.x+(Math.random()-.5)*40,c.y+14,.9);
@@ -180,25 +180,30 @@ function leanStamp(s,X,Y,k,cx,dy){const z=k*lowS/s.s,w=Math.max(1,Math.round(s.w
 const blob=(pts,c,grow=0)=>{ax.fillStyle=c;for(const[x,y,r]of pts){const q=r+grow;for(let j=-Math.ceil(q);j<=q;j++){const d=Math.sqrt(Math.max(0,q*q-j*j));if(d>.3)ax.fillRect(Math.round(x-d),Math.round(y+j),Math.max(1,Math.round(d*2)),1)}}};
 const bone=(a,m,b,r0,r1,n=9)=>[...Array(n)].map((_,i)=>{const t=i/(n-1),q=1-t;return[q*q*a[0]+2*q*t*m[0]+t*t*b[0],q*q*a[1]+2*q*t*m[1]+t*t*b[1],r0+(r1-r0)*t]});
 function carNew(c){const rot=c.husk?c.rot:g.over?c.rot:yaw_.x,nose=c.husk?0:Math.sin(rot)*20,a=PY-c.y,X=c.x+nose,p=S(X,a,c.up),n=pal.night;yawNow=c.husk?0:rot;
-  if(c.up>-3)ghostAt('soft',X+4,a-4,c.w*1.18,c.h*1.15);
+  if(c.up>-3)ghostAt('soft',X+4,a-4,c.w*1.18*carW,c.h*1.15);
   if(c.husk){stamp(sprite('all2',c.rot,c.roll,a,'',1),p[0],p[1],p[2]);return}
   const cx=p[0]*lowS,dy=Math.round(bob.x),fl=c.flash,px=p[2]*lowS,put=(t,x=p[0],y=p[1])=>{const s=sprite(t,rot,0,a,fl);return{s,q:leanStamp(s,x,y,p[2],cx,dy)}},at=(o,...v)=>{const[A,B]=o.s.at(...v),x=o.q[0]+A*o.q[2];return[x,o.q[1]+B*o.q[2]+Math.round((x-cx)*lean.x)]};
-  stamp(sprite('wheels2',rot,0,a,fl),p[0],p[1],p[2]);const body=put('body2'),r=headR(+headSize),beat=!g.over&&Math.sin(perf*11)>.35?1:0;put('torso2');
+  stamp(sprite('wheels2',rot,0,a,fl),p[0],p[1],p[2]);const body=put('body2'),r=headR(+headSize),beat=!g.over&&Math.sin(perf*11)>.35?1:0;const torso=put('torso2');
   const SK=fl==='gold'?'#ffdf6a':'#f2b688',SL=fl==='gold'?'#e8a81c':'#ffd21f',LN='#120a1e',arm=(pts,cut)=>{blob(pts,LN,1);blob(pts.slice(0,cut),SL);blob(pts.slice(cut),SK)};
   // Left arm: on the door, or up at his mouth with the cigarette.
-  const up=drag>1&&drag<2.6&&!g.over?Math.min(1,(drag-1)*6,(2.6-drag)*6):0,mixP=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],hand=mixP(at(body,-21.5,19,-7),at(body,-9-r*1.15,31+r*.5,-6),up),sh=at(body,-15.5,28,-1),el=at(body,-25,23,0);
+  const up=drag>1&&drag<2.6&&!g.over?Math.min(1,(drag-1)*6,(2.6-drag)*6):0,mixP=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],hand=mixP(at(body,-21.5,19,-7),at(torso,-9-r*1.15,31+r*.5,-6),up),sh=at(torso,-15.5,28,-1),el=at(body,-25,23,0);
   arm(bone(sh,el,hand,2.9*px,2.2*px),5);ax.fillStyle='#ffffff';ax.fillRect(hand[0]-4|0,hand[1]-1|0,3,1);ax.fillStyle=Math.floor(perf*6)%3?'#ff7a1c':'#ffe14d';ax.fillRect(hand[0]-5|0,hand[1]-1|0,1,1);
   // The head turns into the corner a little before the car does, and nods to the music.
-  const hs_=sprite('head'+headSize,clamp(rot*1.35,-.62,.62),0,a,fl),hp=at(body,-9,31.5,-2),hq=leanStamp(hs_,p[0],p[1]+beat/lowS,p[2],cx,dy),head={s:hs_,q:hq};
+  const hs_=sprite('head'+headSize,clamp(rot*1.35,-.62,.62),0,a,fl),hq=leanStamp(hs_,p[0],p[1]+beat/lowS,p[2],cx,dy),head={s:hs_,q:hq};
   const sx=slide.x*Math.cos(rot),m=S(X+sx,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0,slot=put(slide.x<-2?'slot2L':slide.x>2?'slot2R':'slot2M',m[0],m[1]-hop/lowS);
   face_(slot,cx);
   // The lever swings loose in turns. When a rush starts he reaches back, still facing forward, and hauls it down.
   const u=pull<0?0:pull/PULL,down=u<.28?0:u<.5?((u-.28)/.22)**2:u<.72?1:Math.max(0,1-(u-.72)/.1),th=down*1.35+lever.x*.5,sw=lever.x*.5,LX=SLOT.x+22,LY=SLOT.y+7.5,LZ=SLOT.z,piv=at(slot,LX,LY,LZ),knob=at(slot,LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)),stick=bone(piv,mixP(piv,knob,.5),knob,1*px,1*px,8);
   blob(stick,LN,1);blob(stick,'#dfe9f4');const kn=[[...knob,3.5*px]];blob(kn,LN,1);blob(kn,fl==='gold'?'#ffc81e':'#ff2436');blob([[knob[0]-1.2*px,knob[1]-1.2*px,1.1*px]],'#ffd0d0');
-  if(pull>=0){const e=u<.28?1-(1-u/.28)**3:u<.74?1:Math.max(0,1-(u-.74)/.26),s0=at(body,-3,29,0),rest=at(body,2,22,-4),h=mixP(rest,knob,e),mid=[(s0[0]+h[0])/2,Math.min(s0[1],h[1])-(7-down*4)*px*e],b=bone(s0,mid,h,3.1*px,2.5*px,16);arm(b,6);blob([[h[0],h[1],3.4*px]],LN,1);blob([[h[0],h[1],3.4*px]],SK)}
-  // The mullet: three locks that stream back over the slot machine and swing out in turns.
-  const nape=at(head,-9,31.5+r*1.1,-2+r*.85),HC=fl==='gold'?['#e8a81c','#ffdf6a']:['#b9601f','#e0913c'],V=g.over?0:1,locks=[-1,1,0].map(s=>hairX.map((h,i)=>{const t=i/5,wv=Math.sin(perf*17-i*1.1+s)*t*1.9*V;return[nape[0]+(s*r*.52*(1-t*.3)+h*i*1.15+wv)*px,nape[1]+(i*r*.34+Math.cos(perf*13-i+s*2)*t*1.1*V)*px,Math.max(.7,r*(.46-.27*t)*px)]}));
-  for(const l of locks)blob(l,LN,1);for(const l of locks)blob(l,HC[0]);for(const l of locks){ax.fillStyle=HC[1];for(let i=0;i<l.length-1;i++){const[x,y]=l[i],[X2,Y2]=l[i+1];for(let j=Math.round(y);j<Y2;j++)ax.fillRect(Math.round(x+(X2-x)*(j-y)/Math.max(1,Y2-y)),j,1,1)}}
+  if(pull>=0){const e=u<.28?1-(1-u/.28)**3:u<.74?1:Math.max(0,1-(u-.74)/.26),s0=at(torso,-3,29,0),rest=at(body,2,22,-4),h=mixP(rest,knob,e),mid=[(s0[0]+h[0])/2,Math.min(s0[1],h[1])-(7-down*4)*px*e],b=bone(s0,mid,h,3.1*px,2.5*px,16);arm(b,6);blob([[h[0],h[1],3.4*px]],LN,1);blob([[h[0],h[1],3.4*px]],SK)}
+  // The hair: one windswept mane from the crown of his head down to the tips. Each lock lies over the head first, then streams free.
+  // The same wave runs the whole way, small at the crown and bigger at the ends.
+  const HC=fl==='gold'?['#e8a81c','#ffdf6a','#b87a10']:['#b9601f','#e8a04a','#8a4214'],V=g.over?0:1,cy=31.5+r*.9,ON=4,strand=(s,n)=>{const out=[];for(let i=0;i<ON+6;i++){const wave=Math.sin(perf*15-i*.95+n*1.7)*V;
+      if(i<ON){const th=.15+i*.42,R_=r*1.04,sx_=Math.sin(th*.8+.25)*s,[X,Y]=at(head,-9+sx_*R_,cy+Math.cos(th)*R_*.98+r*.1,-2+Math.sin(th)*R_*Math.sqrt(Math.max(.1,1-sx_*sx_)));out.push([X+wave*(.25+i*.22)*px,Y,r*(.3+i*.045)*px])}
+      else{const k=i-ON+1,t=k/6,b=out[ON-1];out.push([b[0]-s*r*.2*t*px+(hairX[k-1]*k*1.1+wave*(.9+t*1.5))*px,b[1]+(k*r*.3+Math.cos(perf*12-i+n)*t*V)*px,Math.max(.7,r*(.44-.3*t)*px)])}}return out};
+  const mane=[-.8,.8,-.4,.4,0].map(strand);for(const l of mane)blob(l,LN,1);for(const l of mane)blob(l,HC[0]);
+  const line=(l,c,from=0)=>{ax.fillStyle=c;for(let i=from;i<l.length-1;i++){const[x,y]=l[i],[X2,Y2]=l[i+1],n=Math.max(1,Math.round(Math.max(Math.abs(Y2-y),Math.abs(X2-x))));for(let j=0;j<n;j++)ax.fillRect(Math.round(x+(X2-x)*j/n),Math.round(y+(Y2-y)*j/n),1,1)}};
+  [-.62,.15,.7].forEach((s,i)=>line(strand(s,i+.5),HC[2],1));[-.3,.42].forEach((s,i)=>line(strand(s,i+2),HC[1]));
 }
 // The reels and bulbs on the front of the machine, leaning with the car.
 function face_(o,cx){const s=o.s,[x,y,z]=o.q,ly=X=>Math.round((X-cx)*lean.x),hit=shake>6&&g.rush<=0;s.bulbs.forEach(([A,B],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:hit?Math.floor(perf*24+i*3)%2:i+.5<U.uBulb.value,b=Math.max(2,Math.round(2.7*lowS)),X=x+A*z;ax.fillStyle=on?'#ffff92':'#6d4900';ax.fillRect(X-b/2|0,y+B*z-b/2+ly(X)|0,b,b)});
