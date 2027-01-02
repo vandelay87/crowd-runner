@@ -29,16 +29,24 @@ The group the driver double-crossed, and the owners of the casino he robbed. It 
 _Avoid_: Mob, mafia
 
 **FBI**:
-The last group to join, at night, in blacked-out cars.
+The last group to join, in blacked-out cars. It hunts only at night: it leaves at sunrise and returns in greater numbers the next night.
 _Avoid_: Feds, agents
 
 **Traffic**:
 Everything else on the road. It takes no side: it is a danger to the car and to rivals alike.
 _Avoid_: Obstacle, civilian
 
+**Oncoming traffic**:
+Traffic driving towards the car, always on the left half of the road. It flashes its headlights when the car is in its path.
+_Avoid_: Wrong-way traffic
+
 **Pedestrian**:
 Someone beside the road, never on it, who panics as the chase goes past. A wreck that leaves the road can hit one. Pedestrians are only for show and never affect the score.
 _Avoid_: Bystander, civilian, crowd
+
+**Hazard**:
+A roadblock, spike strip or canyon: something across the road with one safe way through, which an arrow points to in advance. Traffic is not a hazard.
+_Avoid_: Trap, obstacle
 
 **Roadblock**:
 Cop cars parked across the road with one gap to steer through. An arrow points to the gap in advance. A rush or the coin cannon can smash through it.
@@ -48,16 +56,28 @@ _Avoid_: Barricade, blockade
 Spikes the cops roll out across part of the road from its edge, always leaving a gap. An arrow points to the gap in advance. Nothing can smash through it, and driving over it during a rush ends the rush.
 _Avoid_: Spike trap, stinger, caltrops
 
+**Canyon**:
+A gap right across the desert road, crossed by driving up its ramp. An arrow points to the ramp in advance. Missing the ramp means falling in, except during a rush, when the car flies across from anywhere.
+_Avoid_: Chasm, pit
+
+**Ramp**:
+The slope at a canyon's edge that launches the car and rivals across. It covers only part of the road.
+_Avoid_: Jump
+
 **Slam**:
 A hard sideways hit, by the player or by a rival. A gentle touch is not a slam.
 _Avoid_: Barge, ram, shunt, attack
 
 **Wreck**:
-A rival destroyed by being knocked off the road or into something, by being slammed onto a spike strip or into a roadblock, or by being rammed from behind during a rush. Each roadblock car smashed during a rush counts as one too. It is what the player is always hunting for. Wrecks the player did not cause earn nothing.
+A rival destroyed by being knocked off the road or into something, by being slammed into a hazard, or by being rammed from behind during a rush. Each roadblock car smashed during a rush counts as one too. It is what the player is always hunting for. Wrecks the player did not cause earn nothing.
 _Avoid_: Kill, takedown
 
+**Hazard wreck**:
+A wreck made by slamming a rival into a hazard. It is worth more points than any other wreck. Roadblock cars smashed during a rush are ordinary wrecks.
+_Avoid_: Signature wreck, special wreck
+
 **Crash**:
-What ends a run: the car hits traffic head on, hits a roadblock or spike strip, or is slammed off the road by a rival and the player does not steer back in time. Nothing can cause one during a rush. Only the player's car crashes; rivals are wrecked.
+What ends a run: the car hits traffic head on, hits a roadblock or spike strip, falls into a canyon, or is slammed off the road by a rival and the player does not steer back in time. Nothing can cause one during a rush. Only the player's car crashes; rivals are wrecked.
 _Avoid_: Death, game over
 
 **Rush**:
@@ -93,6 +113,14 @@ The power-up that works to the sides: the car turns to gold and becomes much hea
 **Run**:
 One play, from the start until the car crashes. Every run starts equal.
 _Avoid_: Level, attempt, game, race
+
+**Day**:
+One full cycle from daylight through sunset to night. Days repeat until the car crashes.
+_Avoid_: Round, lap
+
+**Stage**:
+One of the three settings a run passes through, in order: the coast, the desert and the city. The first two last one day each; the city lasts until the car crashes. A stage has no finish line and is never numbered on screen.
+_Avoid_: Level, zone, biome, place
 
 **Score**:
 The points a run earned. It is the only measure of success.
