@@ -1,5 +1,5 @@
-# crowd-runner
+# Super Spin Out
 
-A browser-based crowd runner: steer a growing swarm through multiplier gates and into waves of enemies. The name is a placeholder until the theme is chosen.
+A browser-based arcade getaway game: a crook in one heavy car, with a stolen slot machine on the back seat, slams everyone chasing him off the road in pursuit of a high score.
 
 Currently in planning. No game code yet.
