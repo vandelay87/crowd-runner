@@ -24,12 +24,12 @@ const wheels=(b,x,z,r,hub='#c9d2dc')=>{for(const s of[-1,1])for(const t of z)b.w
 const SLOT={x:0,y:13,z:18,rots:{slotL:[-.1,.05,.1],slotM:[-.1,0,0],slotR:[-.1,-.05,-.1]},bulbs:[...Array(6)].map((_,i)=>[-15.6+i*6.24,24.4])};
 const M={
 player(){const b=new Build(),R='#e8202f',C='#f4f7fb',K='#fff0d0',I='#3a1226';
-  // Fat back tyres set right at the corners, and the body raised clear of them, so you can see it has wheels from behind.
-  for(const s of[-1,1]){b.wheel(s*17.5,6.5,-21,6.5,7,'#17171d','#ffffff');b.wheel(s*17.3,7.5,31,7.5,9,'#23232c','#ffffff')}
+  // The back tyres sit inside the body and just show below it. Hidden looked like no wheels; at the corners they stuck out too much.
+  for(const s of[-1,1]){b.wheel(s*17.5,6.5,-21,6.5,7,'#17171d','#ffffff');b.wheel(s*16,7,31,7,7,'#23232c','#ffffff')}
   return b.turn(0,0,0,0,4,0,b=>{
   // Low and flat, and no bigger than the cars around it: bonnet, open cabin, boot.
   b.box(-20,20,3,11,-35,35,R,[1,2,1]).box(-20.4,20.4,5,6.5,-33,33,C).box(-18.5,18.5,11,13,-34,-15,R,[1.5,4,0]).box(-3,3,13,13.8,-30,-15,C).box(-18.5,18.5,11,12.5,27,34,R,[1,0,2]);
-  b.box(-12,12,3,6.5,35,37.5,C).box(-20.5,20.5,3,6.5,-37.5,-35,C).box(-5,5,7,10.5,35,36,'#ffe9a8');
+  b.box(-20.5,20.5,5.2,7.4,35,37,C).box(-20.5,20.5,3,6.5,-37.5,-35,C).box(-5,5,7,10.5,35,36,'#ffe9a8');
   for(const s of[-1,1]){b.box(s*19-1,s*19+1,11,13.5,-15,27,R).box(s*18-2,s*18+2,11,16,22,36,R,[.5,9,-1]).box(s*13.5-5,s*13.5+5,7,10.5,35,36.5,'#ff3528',[0,0,0],1).box(s*14-4,s*14+4,7,10.5,-36.5,-34.5,'#fff6cf',[0,0,0],1).box(s*21.5-1.8,s*21.5+1.8,13,16,-13,-10,C)}
   b.box(-18,18,10,11.3,-15,27,I);
   // A short windscreen in a white frame.

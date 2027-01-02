@@ -4,7 +4,7 @@ const ax=document.getElementById('px').getContext('2d',{alpha:false});
 const BANDS=[0,230,700],sprites=new Map(),bakeScene=new THREE.Scene(),bakeCam=new THREE.PerspectiveCamera();let bakes=0,bakeMs=0;
 const bakeMesh=new THREE.Mesh(MODELS.cop,carMat);bakeMesh.rotation.order='YXZ';bakeScene.add(bakeMesh);
 const CARS=new Set(['player','cop','gang','fbi','hatch','sedan','van','truck']);
-function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=210,H=CAMS[view],a=BANDS[band],k=f/(D+a),s=lowS*(band?cam.f/(cam.D+BANDS[band]*.62)/k:1);
+function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=210,H=CAMH,a=BANDS[band],k=f/(D+a),s=lowS*(band?cam.f/(cam.D+BANDS[band]*.62)/k:1);
   bakeMesh.geometry=MODELS[type];bakeMesh.material=flash==='rush'?rushMat:flash?flashMat:type==='player'||SLOT.rots[type]?youMat:carMat;bakeMesh.position.set(0,0,-a);bakeMesh.rotation.set(0,yaw,roll);bakeMesh.scale.x=CARS.has(type)?WIDE:1;bakeMesh.updateMatrixWorld();
   const bb=MODELS[type].boundingBox;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const v=new THREE.Vector3();const see=(x,y,z)=>{v.set(x,y,z).applyMatrix4(bakeMesh.matrixWorld);const q=f/(D-v.z),X=v.x*q,Y=(v.y-H)*q;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)};
   for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z])see(x,y,z);
