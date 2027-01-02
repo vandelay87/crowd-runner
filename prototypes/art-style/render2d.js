@@ -17,8 +17,6 @@ function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=2
     else if(on(X-1,Y)||on(X+1,Y)||on(X,Y-1)||on(X,Y+1)){o[j]=18;o[j+1]=10;o[j+2]=30;o[j+3]=255}}
   x.putImageData(I,0,0);const S_={c,w,h,ox:-x0*s,oy:(y1+H*k)*s,s:s*k,k};
   if(SLOT.rots[type]){const at=(px,py,pz)=>{const p=new THREE.Vector3(px,py,pz).applyEuler(new THREE.Euler(...SLOT.rots[type])).add(new THREE.Vector3(SLOT.x,SLOT.y,SLOT.z)).applyMatrix4(bakeMesh.matrixWorld),q=f/(D-p.z);return[(p.x*q-x0)*s,(y1-(p.y-H)*q)*s]};S_.bulbs=SLOT.bulbs.map(([a,b])=>at(a,b,4.8));S_.reel=[at(-19.5,11.5,4.6),at(19.5,11.5,4.6)]}
-  // Where the visible part of each back tyre lands, as [left, right, bottom, top], for the spinning tread.
-  if(type==='player'){const at=(px,py)=>{const p=new THREE.Vector3(px,py,31+Math.sqrt(49-(7-py)**2)).applyMatrix4(bakeMesh.matrixWorld),q=f/(D-p.z);return[(p.x*q-x0)*s,(y1-(p.y-H)*q)*s]};S_.tyres=[-16,16].map(x=>{const a=at(x-3.2,1.2),b=at(x+3.2,1.2),y=(a[1]+b[1])/2;return[a[0],b[0],y-1.2*S_.s,y-5.4*S_.s]})}
   sprites.set(key,S_);bakes++;bakeMs+=performance.now()-t0;return S_}
 function sprite(type,rot,roll,a,flash,husk){let yw=Math.round(-rot/.14)*.14,rl=0;if(husk){yw=.5;rl=(Math.round(roll/(Math.PI/4))%8+8)%8*Math.PI/4}yw=clamp(yw,-.63,.63);const band=a<110?0:a<430?1:2,ph=Math.round(tod),bl=(type==='cop'||type==='fbi')?perf*3%1>.5?1:0:0;
   const key=[type,yw.toFixed(2),rl.toFixed(1),band,ph,flash||'',bl].join();return sprites.get(key)||(U.uT.value=bl?.2:0,light(),bake(key,type,yw,rl,band,flash))}
@@ -50,19 +48,12 @@ function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lo
 function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+4,a-4,c.w*1.18,c.h*1.15);
   if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);
   let s=sprite(c.type,c.rot,c.roll,a,c.flash,c.husk),q=stamp(s,p[0],p[1],p[2]);if(!q)return;
-  if(s.tyres&&!c.husk&&!c.roll)tread(s.tyres,q);
   // The slot machine is stamped on top. It rattles, and slides across the back seat as you turn.
   if(c.type==='player'){const m=S(c.x+slide.x,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0;s=sprite(slide.x<-2?'slotL':slide.x>2?'slotR':'slotM',c.rot,c.roll,a,'',c.husk);q=stamp(s,m[0],m[1]-hop/lowS,m[2]);if(!q)return}
   if(s.bulbs){const[x,y,z]=q;s.bulbs.forEach(([X,Y],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:i+.5<U.uBulb.value;ax.fillStyle=on?'#ffff92':'#6d4900';const b=Math.max(2,Math.round(2.7*p[2]*lowS));ax.fillRect(x+X*z-b/2|0,y+Y*z-b/2|0,b,b)});const[A,B]=s.reel;const z1=Math.max(1,Math.round(39*p[2]*lowS/28)),slope=(B[1]-A[1])/(B[0]-A[0]||1),mx=x+(A[0]+B[0])/2*z,my=y+(A[1]+B[1])/2*z;
     // Whole pixels only, so the symbols stay sharp. Each reel steps up or down as one piece to follow the tilt, which keeps its symbol intact.
     const wide=Math.min(28*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*28);ax.drawImage(rc,u,0,1,13,Math.round(mx-wide/2)+i,Math.round(my-6.5*z1+((Math.min(2,Math.floor(u/9))-1)*wide/3)*slope),1,13*z1)}}
   if((c.type==='cop'||c.type==='fbi')&&!c.husk&&a<1300){const b=perf*3%1>.5,o=S(c.x+(b?-8:8),a,c.type==='fbi'?28:34),r=(n>.5?44:30)*o[2]*lowS|0;ghostBox(b?'red':'blue',o[0]*lowS,o[1]*lowS-r/2|0,r,r)}}
-
-// Fine lines packed across the back tyres roll up them fast, so they look like they are spinning. Up, because that is how the back of
-// a wheel moves when you drive forwards. Soft greys slide between rows, so it reads as a blur, not as blinking dashes. Stops in a crash.
-const TREAD=[['#494949','#6d6d6d','#929292'],['#242449','#494949','#6d6d92']];
-function tread(list,[x,y,z]){const turn=g.over?0:perf*(g.rush>0?38:24),C=TREAD[pal.night>.6?1:0];
-  for(const[l,r,b,t]of list){const X0=Math.round(x+l*z),X1=Math.round(x+r*z);for(let Y=Math.round(y+t*z);Y<=Math.round(y+b*z);Y++){const n=Math.floor((.5+.5*Math.cos((Y+turn)/2.5*6.2832))*3.99);if(n){ax.fillStyle=C[n-1];ax.fillRect(X0,Y,X1-X0,1)}}}}
 
 // ---- Rush. The back wheels leave burning tracks that follow your steering and spread out behind. No fire at the front: the owner did not like it.
 const FIRE=['#ff4a1c','#ff9a1f','#ffe14d','#fffbe0'];
