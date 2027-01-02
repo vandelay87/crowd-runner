@@ -1,4 +1,5 @@
-// PROTOTYPE. The rules from ../combos, unchanged except: cars thrown at an edge now go over it, and gold rivals are off.
+// PROTOTYPE. The rules from ../combos, unchanged except: cars thrown at an edge now go over it, gold rivals are off, cars are wider, and a rush takes 6 wrecks, 2 for each reel.
+let WIDE=1.12; // how much wider every car is than in ../combos
 const W=360,H=640,L=28,R=332,PY=455,FAR=1400;
 const T={k:130,c:17,drain:3,drainUp:.05,wreck:18,crash:26,miss:2,slam:220,wallKill:260,mass:2.4,
   road0:360,roadUp:1.6,roadMax:640,traffic0:1.25,trafficMin:.6,combo:3,mod:8,gold:.14,respawn:1.2,hot:.35,pin:260};
@@ -16,14 +17,14 @@ const E={throwEnds:460,rushLen:5,rushSpeed:1.35,rushWreck:14,rushMiss:4,saveWrec
 // How wrecks multiply. 'old': +1 per wreck, capped at 10, leaks away slowly. 'pile': only wrecks from the same slam multiply.
 // 'streak': each wreck before the timer runs out adds 1. 'both': same timer, but the Nth wreck of one slam adds N. Losing the timer loses it all.
 const COMBO=['both','pile','streak','old'];
-const C={win:{short:3,mid:4.5,long:6.5},shrink:.96,minWin:2,missAdd:1,seg:100/7,smash:50};
+const C={win:{short:3,mid:4.5,long:6.5},shrink:.96,minWin:2,missAdd:1,seg:100/6,smash:50};
 const windowOf=g=>Math.max(C.minWin,C.win[g.o.win]*C.shrink**(g.mult-1));
 const DEF={end:'rush',combo:'both',win:'mid',packs:'drift',pileFill:true,smash:'score',missKeeps:true,wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:false,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const o_=o=>({...DEF,...o});
 function newGame(seed,opt){tune({...DEF,...opt});const g={seed,o:{...DEF,...opt},r:rng(seed),fr:rng(seed+9e6),t:0,dist:0,M:ENDS[o_(opt).end],boost:ENDS[o_(opt).end].crash?0:70,rush:0,rv:1,lastW:0,heat:0,saves:0,rushes:0,why:'',
-  p:{x:180,y:PY,vx:0,w:40,h:64,inv:0,stun:0},cars:[],drops:[],ev:[],mult:1,multT:0,multMax:1,combo:0,bestMult:1,piles:{},bestPile:0,smashPts:0,nextPack:1,mods:{spikes:0,heavy:0},
+  p:{x:180,y:PY,vx:0,w:40*WIDE,h:64,inv:0,stun:0},cars:[],drops:[],ev:[],mult:1,multT:0,multMax:1,combo:0,bestMult:1,piles:{},bestPile:0,smashPts:0,nextPack:1,mods:{spikes:0,heavy:0},
   nextT:1.5,nextR:.3,score:0,s:{wreck:0,miss:0,bait:0},wrecks:0,crashes:0,how:{wall:0,traffic:0,pinball:0,spikes:0,shock:0,rear:0},over:false};
   g.nextT=1.5-FAR/(T.road0*.5);while(g.o.traffic&&g.nextT<=0){const n=g.cars.length,y=-g.nextT*T.road0*.5;spawnTraffic(g);for(const c of g.cars.slice(n)){c.y+=y;c.vy=T.road0*.5}g.nextT+=gap(g)}
   return g}
@@ -40,11 +41,11 @@ function fill(g,wreck,n=1){const m=g.M.meter;if(m==='health')g.boost+=wreck?T.wr
 const soft=g=>g.M.crash&&g.o.ease,gap=g=>soft(g)?Math.max(.7,2.1-g.t*.0078):Math.max(T.trafficMin,T.traffic0-g.t*.005);
 const want=g=>{const t=g.t/A.ramp;return (soft(g)?(t<30?1:t<80?2:t<160?3:4):t<12?1:t<35?2:t<80?3:4)+Math.round(g.heat*2)};
 function spawnTraffic(g){const r=g.r,a=Math.floor(r()*4),two=r()<Math.min(.5,soft(g)?g.t/360:g.t/150)+.5*busy(g),b=(a+1+Math.floor(r()*3))%4,tr=r()<.25,x=i=>L+38*(2*i+1);
-  const mk=(i,truck,y)=>g.cars.push({kind:truck?'truck':'car',x:x(i),y,vx:0,vy:0,w:truck?48:36,h:truck?116:58,stun:0,hue:Math.floor(g.fr()*3)});
+  const mk=(i,truck,y)=>g.cars.push({kind:truck?'truck':'car',x:x(i),y,vx:0,vy:0,w:(truck?48:36)*WIDE,h:truck?116:58,stun:0,hue:Math.floor(g.fr()*3)});
   mk(a,tr,-80-FAR);if(two)mk(b,false,-80-FAR-r()*60)}
 // 'drift': rivals still arrive one at a time, at uneven moments, but usually pick the side where another already is.
 function spawnRival(g){const r=g.fr,near=g.o.packs==='drift'&&r()<.75&&g.cars.find(c=>c.kind==='rival'),side=near?near.side:r()<.5?-1:1,top=r()<.35,n=g.o.packs==='pack'?clamp(want(g),2,3):1,pack=g.nextPack++,off=(r()-.5)*(g.o.packs==='pack'?20:36);
-  for(let i=0;i<n;i++)g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*(90+i*44),L+25,R-25),y:(top?-80-FAR:H+50)+(top?-1:1)*i*66,vx:0,vy:0,w:36,h:58,
+  for(let i=0;i<n;i++)g.cars.push({kind:'rival',gold:g.o.mods&&r()<T.gold,x:clamp(g.p.x+side*(90+i*44),L+25,R-25),y:(top?-80-FAR:H+50)+(top?-1:1)*i*66,vx:0,vy:0,w:36*WIDE,h:58,
     st:'close',tm:A.wait+r()*A.waitR,side,off,stun:0,touch:0,pack,idx:i,wob:r()*7,ox:r()*16-4})}
 // A slam starts a chain. Everything that slam goes on to wreck shares it, however many cars it passes through.
 const link=(to,from)=>{if(from.chain)to.chain=from.chain};

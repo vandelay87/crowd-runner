@@ -3,8 +3,9 @@
 const ax=document.getElementById('px').getContext('2d',{alpha:false});
 const BANDS=[0,230,700],sprites=new Map(),bakeScene=new THREE.Scene(),bakeCam=new THREE.PerspectiveCamera();let bakes=0,bakeMs=0;
 const bakeMesh=new THREE.Mesh(MODELS.cop,carMat);bakeMesh.rotation.order='YXZ';bakeScene.add(bakeMesh);
+const CARS=new Set(['player','cop','gang','fbi','hatch','sedan','van','truck']);
 function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=210,H=314,a=BANDS[band],k=f/(D+a),s=lowS*(band?cam.f/(cam.D+BANDS[band]*.62)/k:1);
-  bakeMesh.geometry=MODELS[type];bakeMesh.material=flash==='rush'?rushMat:flash?flashMat:type==='player'||type==='slot'?youMat:carMat;bakeMesh.position.set(0,0,-a);bakeMesh.rotation.set(0,yaw,roll);bakeMesh.updateMatrixWorld();
+  bakeMesh.geometry=MODELS[type];bakeMesh.material=flash==='rush'?rushMat:flash?flashMat:type==='player'||SLOT.rots[type]?youMat:carMat;bakeMesh.position.set(0,0,-a);bakeMesh.rotation.set(0,yaw,roll);bakeMesh.scale.x=CARS.has(type)?WIDE:1;bakeMesh.updateMatrixWorld();
   const bb=MODELS[type].boundingBox;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const v=new THREE.Vector3();const see=(x,y,z)=>{v.set(x,y,z).applyMatrix4(bakeMesh.matrixWorld);const q=f/(D-v.z),X=v.x*q,Y=(v.y-H)*q;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)};
   for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z])see(x,y,z);
   const w=Math.max(4,Math.ceil((x1-x0)*s)+4),h=Math.max(4,Math.ceil((y1-y0)*s)+4),u=2/s;x0-=u;y1+=u;x1=x0+w/s;y0=y1-h/s;
@@ -15,7 +16,7 @@ function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=2
   for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const i=((h-1-Y)*w+X)*4,j=(Y*w+X)*4;if(on(X,Y)){const q=((X+Y)&1)*12-6;for(let n=0;n<3;n++)o[j+n]=Math.round(clamp(d[i+n]*1.06+q,0,255)/36.43)*36.43;o[j+3]=255}
     else if(on(X-1,Y)||on(X+1,Y)||on(X,Y-1)||on(X,Y+1)){o[j]=18;o[j+1]=10;o[j+2]=30;o[j+3]=255}}
   x.putImageData(I,0,0);const S_={c,w,h,ox:-x0*s,oy:(y1+H*k)*s,s:s*k,k};
-  if(type==='slot'){const at=(px,py,pz)=>{const p=new THREE.Vector3(px,py,pz).applyEuler(new THREE.Euler(...SLOT.rot)).add(new THREE.Vector3(SLOT.x,SLOT.y,SLOT.z)).applyMatrix4(bakeMesh.matrixWorld),q=f/(D-p.z);return[(p.x*q-x0)*s,(y1-(p.y-H)*q)*s]};S_.bulbs=SLOT.bulbs.map(([a,b])=>at(a,b,4.8));S_.reel=[at(-17.3,10.6,4.6),at(17.3,10.6,4.6)]}
+  if(SLOT.rots[type]){const at=(px,py,pz)=>{const p=new THREE.Vector3(px,py,pz).applyEuler(new THREE.Euler(...SLOT.rots[type])).add(new THREE.Vector3(SLOT.x,SLOT.y,SLOT.z)).applyMatrix4(bakeMesh.matrixWorld),q=f/(D-p.z);return[(p.x*q-x0)*s,(y1-(p.y-H)*q)*s]};S_.bulbs=SLOT.bulbs.map(([a,b])=>at(a,b,4.8));S_.reel=[at(-19.5,11.5,4.6),at(19.5,11.5,4.6)]}
   sprites.set(key,S_);bakes++;bakeMs+=performance.now()-t0;return S_}
 function sprite(type,rot,roll,a,flash,husk){let yw=Math.round(-rot/.14)*.14,rl=0;if(husk){yw=.5;rl=(Math.round(roll/(Math.PI/4))%8+8)%8*Math.PI/4}yw=clamp(yw,-.63,.63);const band=a<110?0:a<430?1:2,ph=Math.round(tod),bl=(type==='cop'||type==='fbi')?perf*3%1>.5?1:0:0;
   const key=[type,yw.toFixed(2),rl.toFixed(1),band,ph,flash||'',bl].join();return sprites.get(key)||(U.uT.value=bl?.2:0,light(),bake(key,type,yw,rl,band,flash))}
@@ -31,7 +32,7 @@ function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lo
   for(const c of list)things.push({a:PY-c.y-c.h/2,f:()=>car2(c)});for(const q of parts)things.push({a:PY-q.y,f:()=>{const p=S(q.x,PY-q.y,q.h),z=Math.max(1,Math.round(q.r*1.3*p[2]*lowS));ax.fillStyle=q.c;ax.fillRect(p[0]*lowS|0,p[1]*lowS|0,z,z)}});
   for(const q of smoke)things.push({a:PY-q.y,f:()=>{const p=S(q.x,PY-q.y,q.h),r=q.r*p[2]*lowS|0,X=p[0]*lowS|0,Y=p[1]*lowS|0,k=puffC(q);for(let y=-r;y<=r;y++){const d=Math.sqrt(r*r-y*y)|0;ax.fillStyle=C7(k,y>r*.3?.75:1);ax.fillRect(X-d,Y+y,d*2||1,1)}}});
   // Close things wait until all the road is drawn, or the nearest strip would cover their wheels. Light on the road goes under them.
-  const NEAR=160;things.sort((m,n)=>m.a<NEAR&&n.a<NEAR&&!m.pool!==!n.pool?(m.pool?-1:1):n.a-m.a);let n=0;const r=rows(),c0=S(0,r[r.length-1].a);let N=r.map(q=>{const k=cam.f/(cam.D+q.a);return{k,x:VW/2+wx(0,q.a)*k,y:cam.hor+(cam.h-wy(0,q.a))*k}});
+  const NEAR=160;if(look!=='lines'&&trail.length)things.push({a:-34,f:tracks});things.sort((m,n)=>m.a<NEAR&&n.a<NEAR&&!m.pool!==!n.pool?(m.pool?-1:1):n.a-m.a);let n=0;const r=rows(),c0=S(0,r[r.length-1].a);let N=r.map(q=>{const k=cam.f/(cam.D+q.a);return{k,x:VW/2+wx(0,q.a)*k,y:cam.hor+(cam.h-wy(0,q.a))*k}});
   for(let j=r.length-2;j>=0;j--){const A=N[j],B=N[j+1],i=r[j].i,far=i<0,ya=Math.min(LH+10,A.y*lowS),yb=B.y*lowS;
     if(ya>yb){const Y0=Math.ceil(yb),o=far?0:(i>>1)&1,z=far?0:(i>>2)&1,hzc=clamp((r[j].a-900)/5600,0,1),m=c=>C7(mixA(c,pal.fog,hzc*hzc*(3-2*hzc)));
       const SEA=m(pal.sea[o]),FO=m(pal.foam),SA=m(pal.sand),KE=far?m(mixA(pal.kerb[0],pal.kerb[1],.5)):m(pal.kerb[i&1]),RO=m(pal.road[z]),GR=m(pal.grass[z]),RK=m(pal.rock[z]),RK2=m(mixA(pal.rock[1],[0,0,0],.2)),LI=m(pal.line),RA=m(pal.rail),wob=8*rnd(i,31);
@@ -43,13 +44,25 @@ function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lo
     while(n<things.length&&things[n].a>=Math.max(r[j].a,NEAR)){if(things[n].a>-(cam.D-64))things[n].f();n++}}
   while(n<things.length){if(things[n].a>-(cam.D-64))things[n].f();n++}
   ax.fillStyle=C7(mixA(pal.fog,[1,1,1],.6));for(const q of streaks()){const p=S(q.x,q.a+q.len/2,q.h),t=S(q.x,q.a-q.len/2,q.h),n=Math.max(1,Math.abs(t[1]-p[1])*lowS|0);for(let i=0;i<n;i++)ax.fillRect((p[0]+(t[0]-p[0])*i/n)*lowS|0,p[1]*lowS+i|0,1,1)}
-  ax.setTransform(1,0,0,1,0,0)}
+  ax.setTransform(1,0,0,1,0,0);if(g.rush>0&&look!=='fire')rushLines()}
 function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+4,a-4,c.w*1.18,c.h*1.15);
-  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);if(c.type==='player'&&g.rush>0&&perf*10%1>.5)ghostAt('gold',c.x,a-8,c.w*2.5,c.h*1.8);
+  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);if(c.type==='player'&&g.rush>0&&look!=='lines')cloak(c,a);
   let s=sprite(c.type,c.rot,c.roll,a,c.flash,c.husk),q=stamp(s,p[0],p[1],p[2]);if(!q)return;
-  // The slot machine is stamped on top, and rattles by a pixel as the car drives.
-  if(c.type==='player'){s=sprite('slot',c.rot,c.roll,a,c.flash,c.husk);q=stamp(s,p[0],p[1]-(!g.over&&Math.sin(g.dist/38)>.55?1/lowS:0),p[2]);if(!q)return}
-  if(s.bulbs){const[x,y,z]=q;s.bulbs.forEach(([X,Y],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:i+.5<U.uBulb.value;ax.fillStyle=on?'#ffff92':'#6d4900';const b=Math.max(2,Math.round(2.7*p[2]*lowS));ax.fillRect(x+X*z-b/2|0,y+Y*z-b/2|0,b,b)});const[A,B]=s.reel;const z1=Math.max(1,Math.round(34*p[2]*lowS/25)),slope=(B[1]-A[1])/(B[0]-A[0]||1),mx=x+(A[0]+B[0])/2*z,my=y+(A[1]+B[1])/2*z;
+  // The slot machine is stamped on top. It rattles, and slides across the back seat as you turn.
+  if(c.type==='player'){const m=S(c.x+slide.x,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0;s=sprite(slide.x<-2?'slotL':slide.x>2?'slotR':'slotM',c.rot,c.roll,a,'',c.husk);q=stamp(s,m[0],m[1]-hop/lowS,m[2]);if(!q)return}
+  if(s.bulbs){const[x,y,z]=q;s.bulbs.forEach(([X,Y],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:i+.5<U.uBulb.value;ax.fillStyle=on?'#ffff92':'#6d4900';const b=Math.max(2,Math.round(2.7*p[2]*lowS));ax.fillRect(x+X*z-b/2|0,y+Y*z-b/2|0,b,b)});const[A,B]=s.reel;const z1=Math.max(1,Math.round(39*p[2]*lowS/28)),slope=(B[1]-A[1])/(B[0]-A[0]||1),mx=x+(A[0]+B[0])/2*z,my=y+(A[1]+B[1])/2*z;
     // Whole pixels only, so the symbols stay sharp. Each reel steps up or down as one piece to follow the tilt, which keeps its symbol intact.
-    const wide=Math.min(25*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*25);ax.drawImage(rc,u,0,1,11,Math.round(mx-wide/2)+i,Math.round(my-5.5*z1+((Math.min(2,Math.floor(u/8))-1)*wide/3)*slope),1,11*z1)}}
+    const wide=Math.min(28*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*28);ax.drawImage(rc,u,0,1,13,Math.round(mx-wide/2)+i,Math.round(my-6.5*z1+((Math.min(2,Math.floor(u/9))-1)*wide/3)*slope),1,13*z1)}}
   if((c.type==='cop'||c.type==='fbi')&&!c.husk&&a<1300){const b=perf*3%1>.5,o=S(c.x+(b?-8:8),a,c.type==='fbi'?28:34),r=(n>.5?44:30)*o[2]*lowS|0;ghostBox(b?'red':'blue',o[0]*lowS,o[1]*lowS-r/2|0,r,r)}}
+
+// ---- Rush. Fire wraps the front of the car like a comet, and the back wheels leave burning tracks that follow your steering.
+const FIRE=['#ff4a1c','#ff9a1f','#ffe14d','#fffbe0'];
+function cloak(c,a){const fl=Math.floor(perf*20);for(let n=0;n<4;n++){const w=c.w*(.9-n*.08),tip=a+(74-n*9),steps=Math.max(8,Math.round(w*1.6*lowS));ax.fillStyle=FIRE[n];
+    for(let i=0;i<=steps;i++){const u=i/steps*2-1,f=tip-u*u*(30-n*2)-rnd(i>>1,fl+n)*6,len=(36-n*6)+u*u*(62-n*16)*(.55+.9*rnd(i>>1,fl*3+n)),p=S(c.x+u*w*.8,f,6),q=S(c.x+u*w*.86,f-len,4);ax.fillRect(p[0]*lowS|0,p[1]*lowS|0,2,Math.max(1,(q[1]-p[1])*lowS|0))}}}
+let trail=[];
+// Where the car was when it passed a point on the road, so the tracks bend as you steer.
+function wasAt(d){for(let i=trail.length-1;i>0;i--){const p=trail[i-1],q=trail[i];if(p.d<=d)return q.d>p.d?p.x+(q.x-p.x)*clamp((d-p.d)/(q.d-p.d),0,1):q.x}return null}
+function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64);for(let n=0;n<4;n++)for(let a=end;a<-36;a+=3){const x=wasAt(g.dist+a+36);if(x===null)continue;const u=(a+36)/(end+36),i=Math.floor((g.dist+a)/3);for(const s of[-1,1]){const w=(17-n*4.2)*(1-u*.35)*(.75+.5*rnd(i,fl+s)),h=(24-n*6)*(.35+.9*rnd(i*3+s,fl+n)),b=S(x+s*15*WIDE,a,0),t=S(x+s*15*WIDE,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}
+// Anime rush lines: spikes that point in from the edges of the screen and leave the road ahead clear.
+function spike(x0,y0,x1,y1,w,col){ax.fillStyle=col;const dx=x1-x0,dy=y1-y0,L_=Math.hypot(dx,dy),n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))),flat=Math.abs(dx)>Math.abs(dy);for(let i=0;i<n;i++){const u=i/n,z=Math.max(1,Math.round(w*(1-u)));if(flat)ax.fillRect(x0+dx*u|0,y0+dy*u-z/2|0,1,z);else ax.fillRect(x0+dx*u-z/2|0,y0+dy*u|0,z,1)}}
+function rushLines(){const f=Math.floor(perf*14),X=LW/2,Y=LH*.56,far=Math.hypot(LW,LH)*.62;for(let i=0;i<46;i++){const an=(i+rnd(i,f))*6.2832/46,c=Math.cos(an),s=Math.sin(an),hole=.98+.34*rnd(i,f+9),x1=X+c*LW*.43*hole,y1=Y+s*LH*.40*hole;if(rnd(i,f+3)<.25||x1<0||x1>LW)continue;spike(X+c*far,Y+s*far,x1,y1,(8+rnd(i,f+5)*15)*(LW/240),i%4?'#ffffff':i%8?'#ffe14d':'#8fe9ff')}}

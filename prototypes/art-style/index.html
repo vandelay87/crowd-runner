@@ -1,28 +1,30 @@
 <!DOCTYPE html>
 <!-- PROTOTYPE, THROWAWAY. Question: which art style should the game have? (issue #6)
-Three styles of the same playable scene, switchable from the bottom bar, keys 1 to 3, or #a #b #c. Rules come from ../combos. -->
+The owner chose arcade sprites over pixel-filtered 3D and crisp 3D; those two are in this branch's history. This version settles the car, the reels and the rush. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>Super Spin Out: art styles</title>
-<meta name="claude:search" content="A throwaway arcade driving prototype that shows one getaway scene in three art styles: 90s arcade sprites, pixel-filtered 3D and crisp low-poly 3D. Flick a red convertible with a slot machine on the back into police cars on a coast road, from afternoon to neon night. Resembles OutRunners and Burnout.">
+<meta name="claude:search" content="A throwaway arcade driving prototype drawn like a 90s arcade machine. Flick a red convertible with a slot machine on the back seat into police cars on a coast road. Filling a three-reel gauge starts a fiery rush with fireworks. Resembles OutRunners and Burnout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Racing+Sans+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#0b0714;color:#f4efff;font:16px/1.5 system-ui,sans-serif;overflow:hidden;color-scheme:dark}
 #wrap{height:100dvh;display:flex;align-items:center;justify-content:center}#box{position:relative}
-canvas{position:absolute;inset:0;display:block}#px{image-rendering:pixelated}#hud{touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;display:block}#px,#hud{image-rendering:pixelated}#hud{touch-action:none;user-select:none;-webkit-user-select:none}
 #dock{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:2px;background:#fff;border-radius:24px;padding:2px;z-index:2;box-shadow:0 2px 12px #0008}
 #dock button{min-height:42px;border:0;border-radius:22px;background:none;color:#16102a;font:600 13px system-ui,sans-serif;padding:0 9px;white-space:nowrap;cursor:pointer}#dock button:hover{background:#ece6fa}#name{min-width:138px}
 button:focus-visible{outline:3px solid #ff3ea5}
 #panel{position:fixed;inset:0;background:#0b0714f2;padding:20px;overflow:auto;z-index:3}#panel>div{max-width:520px;margin:auto}#panel button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;margin:0 6px 8px 0;border-radius:10px;border:1px solid #6a5a96;background:#241a40;color:#fff;cursor:pointer}#panel button.on{background:#ffd34d;color:#16102a}
 h2{margin:0 0 8px}h3{margin:20px 0 6px;font-size:16px}p{margin:0 0 10px}pre{white-space:pre-wrap;background:#1a1230;padding:12px;border-radius:8px;font-size:14px;margin:8px 0}
 </style></head><body>
-<div id="wrap"><div id="box"><canvas id="gl"></canvas><canvas id="px"></canvas><canvas id="hud"></canvas></div></div>
-<div id="dock"><button id="prev" aria-label="Previous style">‹</button><button id="name"></button><button id="next" aria-label="Next style">›</button><button id="time"></button><button id="more">More</button></div>
-<div id="panel" hidden><div><h2>Art style prototype</h2><p>Drag or use the arrow keys to steer. Slam the cars chasing you.</p>
-<h3>Speed test</h3><p>Plays each style by itself at night for 8 seconds. About 30 seconds in all.</p><button id="test">Run the speed test</button><pre id="result">Not run yet</pre>
-<h3>Pixel size (styles A and B)</h3><button data-grain="chunky">Chunky</button><button data-grain="medium">Medium</button><button data-grain="fine">Fine</button>
+<div id="wrap"><div id="box"><canvas id="px"></canvas><canvas id="hud"></canvas></div></div>
+<div id="dock"><button id="time"></button><button id="rush">Start a rush</button><button id="more">More</button></div>
+<div id="panel" hidden><div><h2>Art style prototype</h2><p>Drag or use the arrow keys to steer. Slam the cars chasing you. Two wrecks light a reel, and three reels start a rush.</p>
+<h3>Rush look</h3><button data-look="both">Fire and lines</button><button data-look="fire">Fire only</button><button data-look="lines">Lines only</button>
+<h3>Car width (starts a new run)</h3><button data-wide="1">As before</button><button data-wide="1.12">Wider</button><button data-wide="1.24">Widest</button>
+<h3>Pixel size</h3><button data-grain="chunky">Chunky</button><button data-grain="medium">Medium</button><button data-grain="fine">Fine</button>
+<h3>Speed test</h3><p>Plays itself at night, with a rush, for about 10 seconds.</p><button id="test">Run the speed test</button><pre id="result">Not run yet</pre>
 <h3>Play</h3><button id="watch">Watch it play itself</button><button id="close">Back to the game</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="sim.js"></script><script src="effects.js"></script><script src="models.js"></script><script src="world.js"></script><script src="render3d.js"></script><script src="render2d.js"></script><script src="game.js"></script>
+<script src="sim.js"></script><script src="effects.js"></script><script src="models.js"></script><script src="world.js"></script><script src="bake.js"></script><script src="render2d.js"></script><script src="game.js"></script>
 </body></html>

@@ -1,19 +1,17 @@
 // PROTOTYPE. Runs the rules, hands the same scene to whichever style is on, and draws the score, bar and multiplier on top.
 const $=id=>document.getElementById(id),hud=$('hud').getContext('2d');
-const STYLES=['a','b','c'],NAME={a:'A  Arcade sprites',b:'B  Pixel-filtered 3D',c:'C  Crisp 3D'},TIMES=['auto','afternoon','sunset','night'],TN={auto:'Time: auto',afternoon:'Afternoon',sunset:'Sunset',night:'Night'},GRAIN={chunky:180,medium:240,fine:320};
-let style=STYLES.includes(location.hash.slice(1))?location.hash.slice(1):'a',time='auto',grain='medium',demo=true,g,tx=180,live=true,best=0,keys={},overAt=0,last=null,parts=[],pops=[],rings=[],smoke=[],freeze=0,slow=0,shake=0,flash=0,shakeX=0,shakeY=0,ac,perf=0,fx={slow:true,sound:false},scale=1,lowS=.67,LW=240,LH=427,bench=null,times=[];
+const TIMES=['auto','afternoon','sunset','night'],TN={auto:'Time: auto',afternoon:'Afternoon',sunset:'Sunset',night:'Night'},GRAIN={chunky:180,medium:240,fine:320};
+let look='both',slide={x:3,v:0,side:1},spin=null,sparks=[],fwT=0,wasRush=false,mus=null;
+let time='auto',grain='medium',demo=true,g,tx=180,live=true,best=0,keys={},overAt=0,last=null,parts=[],pops=[],rings=[],smoke=[],freeze=0,slow=0,shake=0,flash=0,shakeX=0,shakeY=0,ac,perf=0,fx={slow:true,sound:false},scale=1,lowS=.67,LW=240,LH=427,bench=null,times=[];
 const Q=new URLSearchParams(location.search);if(TIMES.includes(Q.get('time')))time=Q.get('time');if(GRAIN[Q.get('grain')])grain=Q.get('grain');
 function size(){const d=Math.min(2,devicePixelRatio||1),iw=innerWidth,ih=innerHeight;scale=Math.min(iw/360,ih/640);VW=clamp(iw/scale,360,900);VH=clamp(ih/scale,640,820);const w=VW*scale,h=VH*scale;
   const n=Math.max(1,Math.round(360*scale*(devicePixelRatio||1)/GRAIN[grain]));LW=Math.ceil(w*(devicePixelRatio||1)/n);LH=Math.ceil(h*(devicePixelRatio||1)/n);lowS=LW/VW;
-  for(const id of['gl','px','hud']){const c=$(id);c.style.width=w+'px';c.style.height=h+'px'}$('box').style.width=w+'px';$('box').style.height=h+'px';$('px').width=LW;$('px').height=LH;
-  const low=style!=='c';hud.canvas.width=low?LW:Math.round(w*d);hud.canvas.height=low?LH:Math.round(h*d);$('hud').style.imageRendering=low?'pixelated':'auto';$('px').hidden=style!=='a';$('gl').style.visibility=style==='a'?'hidden':'visible';
-  if(style!=='a')size3d(style,Math.round(w*d),Math.round(h*d),LW,LH);sprites.clear();sky2key=sky3key=''}
-function setStyle(s){style=s;try{history.replaceState(null,'','#'+s)}catch{}size();labels()}
-addEventListener('hashchange',()=>{const s=location.hash.slice(1);if(STYLES.includes(s)&&s!==style)setStyle(s)});addEventListener('resize',size);
-function reset(){g=newGame(Math.floor(Math.random()*1e6),{});tx=180;live=true;parts=[];pops=[];rings=[];smoke=[];freeze=slow=shake=flash=0}reset();
+  for(const id of['px','hud']){const c=$(id);c.style.width=w+'px';c.style.height=h+'px';c.width=LW;c.height=LH}$('box').style.width=w+'px';$('box').style.height=h+'px';sprites.clear();sky2key=''}
+addEventListener('resize',size);
+function reset(){g=newGame(Math.floor(Math.random()*1e6),{});tx=180;live=true;parts=[];pops=[];rings=[];smoke=[];trail=[];sparks=[];spin=null;wasRush=false;freeze=slow=shake=flash=0}reset();
 function play(){if(bench)return;if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{}ac?.resume?.();fx.sound=true;if(demo){demo=false;reset();labels()}else if(g.over&&performance.now()-overAt>700)reset()}
 const H_=$('hud');H_.addEventListener('pointerdown',e=>{H_.setPointerCapture(e.pointerId);last=e.clientX;play()});H_.addEventListener('pointermove',e=>{if(last===null||demo)return;tx=clamp(tx+(e.clientX-last)/scale*1.6,L+20,R-20);last=e.clientX});for(const n of['pointerup','pointercancel'])H_.addEventListener(n,()=>last=null);
-addEventListener('keydown',e=>{if(!$('panel').hidden)return;if('123'.includes(e.key)){setStyle(STYLES[e.key-1]);return}keys[e.key]=1;if([' ','Enter','ArrowLeft','ArrowRight','a','d'].includes(e.key)){e.preventDefault();if(!e.repeat)play()}});
+addEventListener('keydown',e=>{if(!$('panel').hidden)return;keys[e.key]=1;if([' ','Enter','ArrowLeft','ArrowRight','a','d'].includes(e.key)){e.preventDefault();if(!e.repeat)play()}});
 addEventListener('keyup',e=>{delete keys[e.key];if(/Arrow(L|R)|^[ad]$/.test(e.key))tx=g.p.x+g.p.vx*.06});addEventListener('blur',()=>keys={});
 function botSteer(){const p=g.p,bad=x=>g.cars.some(c=>(c.kind==='car'||c.kind==='truck')&&c.y<p.y&&p.y-c.y<road(g)*.72&&Math.abs(c.x-x)<(c.w+p.w)/2+6);
   const v=g.cars.find(c=>c.kind==='rival'&&Math.abs(c.y-p.y)<35&&Math.abs(c.x-p.x)<95);if(v&&!bad(v.x)){tx=v.x+(v.x<p.x?-50:50);return}
@@ -26,20 +24,23 @@ const SKINS={car:['hatch','sedan','van']};
 function skin(c){if(c.skin)return c.skin;if(c.kind==='truck')return c.skin='truck';if(c.kind==='car')return c.skin=SKINS.car[c.hue];if(c.kind!=='rival')return c.skin='sedan';const r=c.pack%6;return c.skin=tod<.7?'cop':tod<1.5?(r%2?'gang':'cop'):['fbi','gang','fbi','cop','fbi','gang'][r]}
 function sceneList(){const out=[];for(const c of g.cars){const t=skin(c),d=PY-c.y;if(d>3000)continue;if(c.kind==='husk'){const u=1-c.life/1.1,up=c.over?(c.x<180?150*u-420*u*u:150*Math.sin(u*2.4)):Math.sin(u*Math.PI)*(c.lift||55);out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:up+(Math.abs(Math.sin(c.rot||0))*14),rot:.3,roll:c.rot||.01,husk:1});continue}
     out.push({type:t,x:c.x,y:c.y,w:c.w,h:c.h,up:0,rot:c.kind==='rival'?clamp(c.vx*.0011,-.5,.5):c.stun>0?c.vx*.0015:0,roll:0,flash:c.kind==='rival'&&c.st==='wind'&&Math.floor(c.tm*16)%2?'hit':''})}
-  const p=g.p;if(g.over){const u=Math.min(1,since()/.9),off=g.why==='RAMMED OFF THE ROAD',d=p.x<180?-1:1;out.push({type:'player',x:p.x+(off?d*75*u:0),y:p.y,w:40,h:66,up:Math.sin(u*Math.PI)*85+(u<1?8:0),rot:.35*d*u,roll:u<1?u*d*6.283:0,husk:u<1})}
-  else if(!(g.rush<=0&&p.inv>0&&Math.floor(p.inv*14)%2))out.push({type:'player',x:p.x,y:p.y,w:40,h:66,up:0,rot:clamp(p.vx*.0009,-.45,.45),roll:0,flash:g.rush>0&&Math.floor(g.t*8)%4===0?'rush':''});return out}
+  const p=g.p;if(g.over){const u=Math.min(1,since()/.9),off=g.why==='RAMMED OFF THE ROAD',d=p.x<180?-1:1;out.push({type:'player',x:p.x+(off?d*75*u:0),y:p.y,w:40*WIDE,h:66,up:Math.sin(u*Math.PI)*85+(u<1?8:0),rot:.35*d*u,roll:u<1?u*d*6.283:0,husk:u<1})}
+  else if(!(g.rush<=0&&p.inv>0&&Math.floor(p.inv*14)%2))out.push({type:'player',x:p.x,y:p.y,w:40*WIDE,h:66,up:0,rot:clamp(p.vx*.0009,-.45,.45),roll:0,flash:g.rush>0&&Math.floor(g.t*8)%4===0?'rush':''});return out}
 // ---- Score, bar and multiplier. Pixel styles use an 8x8 arcade font on the same coarse grid as the picture.
-let hs=1;const pixel=()=>style!=='c';
+let hs=1;const pixel=()=>true;
 function txt(s,x,y,z,c='#fff',al='center'){s=String(s);hud.textAlign=al;if(pixel()){const q=Math.max(1,Math.round(z*.78*hs/8))*8;hud.font=`${q}px "Press Start 2P",monospace`;x=Math.round(x*hs);y=Math.round(y*hs);if(al==='center'&&(s.length*q)%2)x+=.5;hud.fillStyle='#120a1e';const o=Math.max(1,q/8|0);for(const[a,b]of[[o,0],[-o,0],[0,o],[0,-o],[o,o]])hud.fillText(s,x+a,y+b);hud.fillStyle=c;hud.fillText(s,x,y)}
   else{hud.font=`italic ${z*1.08*hs}px "Racing Sans One",system-ui`;hud.lineJoin='round';hud.lineWidth=Math.max(3,z*.16)*hs;hud.strokeStyle='#160a2ccc';hud.strokeText(s,x*hs,y*hs);hud.fillStyle=c;hud.fillText(s,x*hs,y*hs)}}
 function rect(x,y,w,h,c){hud.fillStyle=c;if(pixel()){const a=Math.round(x*hs),b=Math.round(y*hs);hud.fillRect(a,b,Math.max(1,Math.round((x+w)*hs)-a),Math.max(1,Math.round((y+h)*hs)-b))}else hud.fillRect(x*hs,y*hs,w*hs,h*hs)}
-function bar(){const x0=VW/2-166,w=332/7,y=50,h=24,f=g.boost/C.seg,on=Math.floor(f+.001),K=['#ffe14d','#ffc93d','#ffae33','#ff8f2e','#ff6d2e','#ff4a3d','#ff2e63'];
-  if(pixel()){rect(x0-5,y-5,342,h+10,'#ffffff');rect(x0-3,y-3,338,h+6,'#120a1e')}
-  for(let i=0;i<7;i++){const a=g.rush>0?(f>i?1:0):clamp(f-i,0,1),x=x0+i*w+2,c=g.rush>0?(Math.floor(perf*12+i)%2?'#ffffff':'#ffd34d'):K[i],blink=i===6&&on===6&&g.rush<=0&&Math.floor(perf*6)%2;
-    if(pixel()){rect(x,y,w-4,h,blink?'#92244a':'#3a2a50');if(a>0){rect(x,y,(w-4)*a,h,c);rect(x,y,(w-4)*a,5,'#ffffff');rect(x,y+h-5,(w-4)*a,5,'#92243f')}}
-    else{const s=7,pg=(q,col)=>{hud.fillStyle=col;hud.beginPath();hud.moveTo((x+s)*hs,y*hs);hud.lineTo((x+s+(w-5)*q)*hs,y*hs);hud.lineTo((x+(w-5)*q)*hs,(y+h)*hs);hud.lineTo(x*hs,(y+h)*hs);hud.fill()};pg(1,blink?'#ff2e6399':'#160a2c99');if(a>0){hud.shadowColor=c;hud.shadowBlur=10*hs;pg(a,c);hud.shadowBlur=0}}}
-  if(g.rush>0)txt('JACKPOT',VW/2,y+h*.5+(pixel()?7:10),pixel()?21:26,'#ff2e63')}
+// The gauge is the slot machine: each third is one reel. Two wrecks fill a third and light that reel. In a rush all three grow and spin.
+function bar(){const big=g.rush>0||spin,x0=VW/2-166,w=332/3,y=50,h=big?56:28,f=g.boost/C.seg/2,K=['#ffd93b','#ff9a2e','#ff3d5e'],fl=Math.floor(perf*8)%2;
+  rect(x0-5,y-5,342,h+10,big?(fl?'#ffd34d':'#ff3ea5'):'#ffffff');rect(x0-3,y-3,338,h+6,'#120a1e');
+  for(let i=0;i<3;i++){const x=x0+i*w+2,a=clamp(f-i,0,1),full=a>.99;
+    if(big||full){const X=Math.round(x*hs),Y=Math.round(y*hs),W_=Math.round((w-4)*hs),H2=Math.round(h*hs),z=big?Math.max(1,Math.floor(H2/10)):Math.max(1,Math.floor(H2/9)),stopped=spin&&spin.n>i;hud.save();hud.beginPath();hud.rect(X,Y,W_,H2);hud.clip();rect(x,y,w-4,h,stopped&&fl?'#ffe98a':'#fffbe8');hud.imageSmoothingEnabled=false;
+      const p=reelPos[i],b=Math.floor(p),q=p-b;for(let n=-1;n<3;n++)hud.drawImage(SYMC[((b+n)%4+4)%4],X+Math.round(W_/2-4*z),Y+Math.round(H2/2-4.5*z+(n-q)*12*z),8*z,9*z);rect(x,y,8,h,K[i]);rect(x+w-12,y,8,h,K[i]);rect(x,y,w-4,3,'#c9b98a');hud.restore()}
+    else{rect(x,y,w-4,h,'#3a2a50');if(a>0){rect(x,y,(w-4)*a,h,K[i]);rect(x,y,(w-4)*a,5,'#ffffff');rect(x,y+h-5,(w-4)*a,5,'#92243f')}rect(x+w/2-3,y,3,h,'#120a1e');if(i===2&&f>=2.49&&fl)rect(x+w/2,y,w/2-4,h,'#92244a')}}
+  if(g.rush>0)txt('RUSH!',VW/2,y+h+30,fl?31:21,fl?'#ffe14d':'#ffffff')}
 function drawHud(){hs=hud.canvas.width/VW;hud.clearRect(0,0,hud.canvas.width,hud.canvas.height);hud.textBaseline='alphabetic';
+  for(const q of sparks)rect(q.x,q.y,q.r,q.r,q.t<.07?'#ffffff':q.c);
   for(const q of rings){const r=q.m*(1-q.t*1.6);hud.globalAlpha=pixel()?1:clamp(q.t*2,0,1);hud.strokeStyle='#fff';hud.lineWidth=(pixel()?3:5)*hs;hud.beginPath();for(let i=0;i<=24;i++){const t=P(q.x+Math.cos(i*Math.PI/12)*r,q.y+Math.sin(i*Math.PI/12)*r,10);hud.lineTo(t[0]*hs,t[1]*hs)}hud.stroke()}hud.globalAlpha=1;
   for(const c of g.cars)if(c.kind==='rival'){const t=P(c.x,c.y,52);if(c.st==='wind')txt('!',clamp(t[0],14,VW-14),Math.min(t[1],VH-60),30,'#ff4d52');const tail=P(c.x,c.y-c.h/2,20);if(c.y>g.p.y&&tail[1]>VH-64){const z=clamp(1.5-(c.y-g.p.y)/260,.6,1.4)*13,x=clamp(VW/2+(c.x-camx)*1.15,18,VW-18);if(pixel())for(let k=0;k<5;k++)rect(x-z*(k+1)/5,VH-82+k*z*.28,z*2*(k+1)/5,z*.3,'#ff4d52');else{hud.fillStyle='#ff4d52';hud.strokeStyle='#160a2ccc';hud.lineWidth=4*hs;hud.beginPath();hud.moveTo((x-z)*hs,(VH-60)*hs);hud.lineTo(x*hs,(VH-60-z*1.5)*hs);hud.lineTo((x+z)*hs,(VH-60)*hs);hud.closePath();hud.stroke();hud.fill()}}}
   if(!g.over&&g.mult>1){const t=P(g.p.x,g.p.y+42),u=clamp(g.multT/g.multMax,0,1),z=Math.min(44,22+g.mult*1.6),y=t[1]+8+z*.7;txt((pixel()?'x':'×')+g.mult,t[0],y,z,g.mult>=15?'#ff7ae0':g.mult>=6?'#ff8a3d':'#ffd34d');rect(t[0]-32,y+5,64,7,'#120a1e');rect(t[0]-31,y+6,62*u,5,u<.3?'#ff4d52':'#ffd34d')}
@@ -51,24 +52,41 @@ function drawHud(){hs=hud.canvas.width/VW;hud.clearRect(0,0,hud.canvas.width,hud
   if(!demo&&g.over&&since()>.9){txt('TOTALED',VW/2,190,46,'#ff4d52');txt(g.score,VW/2,240,40,'#ffd34d');txt(g.wrecks+' WRECKS',VW/2,272,20,'#fff');if(perf%1<.65)txt('TAP TO GO AGAIN',VW/2,316,20,'#fff')}}
 function finish(){overAt=performance.now();if(!demo)best=Math.max(best,g.score)}
 let prev=performance.now(),acc=0,lastBulb=0;
-function frame(now){const raw=Math.max(0,now-prev),dt=Math.min(.05,raw/1000);prev=now;perf+=dt;const t0=performance.now();
-  const want=time==='auto'?(demo&&!bench?(perf/9%1<.72?Math.floor(perf/9)%3:Math.min(2,Math.floor(perf/9)%3+(perf/9%1-.72)/.28)):g.t<20?0:g.t<30?(g.t-20)/10:g.t<50?1:g.t<60?1+(g.t-50)/10:2):TIMES.indexOf(time)-1,q=Math.round(want*8)/8;if(q!==tod||!frame.on){tod=q;pal=palette(tod);frame.on=1}
+function frame(now){if(!$('panel').hidden){prev=now;requestAnimationFrame(frame);return}const raw=Math.max(0,now-prev),dt=Math.min(.05,raw/1000);prev=now;perf+=dt;const t0=performance.now();
+  const want=time==='auto'?(demo&&!bench?(perf/9%1<.72?Math.floor(perf/9)%3:Math.min(2,Math.floor(perf/9)%3+(perf/9%1-.72)/.28)):g.t<20?0:g.t<30?(g.t-20)/10:g.t<50?1:g.t<60?1+(g.t-50)/10:2):TIMES.indexOf(time)-1,q=Math.round(want*8)/8;if(q!==tod||!frame.on){tod=q;pal=palette(tod);frame.on=1;const ph=Math.round(tod);if(ph!==frame.ph){frame.ph=ph;warmUp()}}
   if(freeze>0)freeze-=dt;else{const sp=slow>0?.35:1;slow-=dt;acc+=dt*sp;while(acc>=1/120){acc-=1/120;if(g.over)break;const k=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(k&&!demo)tx=g.p.x+k*85;if(demo)botSteer();step(g,1/120,tx);
       for(const e of g.ev){react(e);if(['wreck','boom','smash','knock','end'].includes(e.e)){const n=e.e==='end'?26:e.e==='wreck'?13:6;for(let i=0;i<n;i++)puff(e.x+(Math.random()-.5)*36,e.y+(Math.random()-.5)*30,8+Math.random()*24,4+Math.random()*(e.e==='knock'?5:8),.45+Math.random()*.6);if(e.e==='wreck')burst(e.x,e.y,14,260,['#ffd34d','#ffb91f','#fff27a'])}}g.ev=[];if(g.over)finish();if(freeze>0){acc=0;break}}
     if(g.over){if(since()<1.6)aftermath(dt*sp);const off=g.why==='RAMMED OFF THE ROAD'?(g.p.x<180?-75:75)*Math.min(1,since()/.9):0;if(since()>.3&&Math.random()<dt*38)puff(g.p.x+off+(Math.random()-.5)*26,g.p.y+(Math.random()-.5)*40,22,6+Math.random()*9,.9);if(demo&&since()>2.2)reset()}
     for(const q of parts){q.x+=q.vx*dt*sp;q.y+=q.vy*dt*sp;q.vh-=500*dt*sp;q.h=Math.max(0,q.h+q.vh*dt*sp);q.t-=dt*sp}parts=parts.filter(q=>q.t>0).slice(-300);
     for(const q of smoke){q.x+=q.vx*dt*sp;q.y+=(q.vy+(g.over?0:road(g)*.3))*dt*sp;q.h+=q.vh*dt*sp;q.r+=14*dt*sp;q.t-=dt*sp}smoke=smoke.filter(q=>q.t>0&&q.y<PY+120).slice(-140)}
   for(const q of pops)q.t-=dt;pops=pops.filter(q=>q.t>0);for(const q of rings)q.t-=dt;rings=rings.filter(q=>q.t>0);shake=Math.max(0,shake-dt*38);flash=Math.max(0,flash-dt);shakeX=(Math.random()-.5)*shake*.8;shakeY=(Math.random()-.5)*shake*.8;
-  // The slot machine: reels spin during a rush, then stop one by one.
-  U.uT.value=perf;U.uBulb.value=Math.floor(g.boost/C.seg+.001);U.uRush.value=g.rush>0?1:0;if(g.rush>0){for(let i=0;i<3;i++)if(g.rush>1.5-i*.6||i===2&&g.rush>.25)reelPos[i]+=dt*(11+i*2);else reelPos[i]=Math.round(reelPos[i]);drawReels()}
-  aim(g);const list=sceneList();if(style==='a')draw2d(list);else draw3d(style,list);drawHud();
+  machine(dt);
+  aim(g);const list=sceneList();draw2d(list);drawHud();if(warm.length){const q=warm.pop();sprite(...q)}
   if(bench)benchStep(raw,performance.now()-t0,dt);requestAnimationFrame(frame)}
-// Speed test: each style plays itself for 8 seconds at night, the heaviest scene.
-function benchStep(raw,work,dt){const b=bench;b.left-=dt;if(b.skip>0){b.skip-=dt;return}b.f.push(raw);b.w+=work;b.s-=dt;if(b.s>0)return;const a=[...b.f].sort((x,y)=>x-y),sum=a.reduce((x,y)=>x+y,0);b.out.push(`${NAME[style].trim()}: ${(1000*a.length/sum).toFixed(0)} fps, slowest 1% ${(1000/a[Math.floor(a.length*.99)]).toFixed(0)} fps, ${(b.w/a.length).toFixed(1)} ms of work a frame`);
-  b.i++;if(b.i<3){setStyle(STYLES[b.i]);Object.assign(b,{f:[],w:0,s:8,skip:1.5})}else{const o=b.out;bench=null;time=b.time;setStyle(b.was);$('result').textContent=o.join('\n')+`\nScreen ${innerWidth}x${innerHeight} at ${devicePixelRatio}x, pixels ${grain}`;$('panel').hidden=false}}
-function labels(){$('name').textContent=NAME[style];$('time').textContent=TN[time];for(const b of document.querySelectorAll('[data-grain]'))b.className=b.dataset.grain===grain?'on':''}
+// Takes one picture a frame ahead of time, so the first hard turn does not stutter.
+let warm=[];function warmUp(){warm=[];for(const t of['player','slotL','slotM','slotR'])for(let y=-3;y<=3;y++){warm.push([t,y*.14,0,0,'']);if(t==='player')warm.push([t,y*.14,0,0,'rush'])}}
+// Everything the slot machine does: slide, spin, stop, pay out.
+const GOLD=['#ffd34d','#fff27a','#ffb91f'],PARTY=['#ff3ea5','#ffe14d','#3dffb0','#6af0ff','#ff7a2e','#ffffff'];
+function firework(x,y,n=22,v=70){const c=PARTY[Math.random()*6|0];for(let i=0;i<n;i++){const a=i/n*6.2832,k=v*(i%2?1:.6);sparks.push({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,t:0,T:.55+Math.random()*.3,r:3,c:i%3?c:'#fffbe0'})}}
+function coins(n,up){for(let i=0;i<n;i++)parts.push({x:g.p.x+slide.x+(Math.random()-.5)*20,y:g.p.y+14,h:32,vh:up*(.7+Math.random()*.6),vx:(Math.random()-.5)*190,vy:30+Math.random()*90,t:.9,r:3+Math.random()*2.5,c:GOLD[i%3]})}
+function machine(dt){const p=g.p,s=slide;if(Math.abs(p.vx)>90)s.side=Math.sign(p.vx);const go=g.rush>0?0:s.side*5.5;s.v+=((go-s.x)*110-s.v*9)*dt;s.x+=s.v*dt;if(Math.abs(s.x)>6.5){s.x=Math.sign(s.x)*6.5;s.v*=-.35}
+  const on=g.rush>0&&!g.over;if(on){trail.push({x:p.x,d:g.dist,t:perf});for(let i=0;i<3;i++)reelPos[i]+=dt*(13+i*2.5);fwT-=dt;if(Math.random()<dt*34)coins(1,230);if(fwT<=0){fwT=.24;const L_=Math.random()<.5;firework(VW/2+(L_?-1:1)*(40+Math.random()*120),128+Math.random()*(cam.hor-90))}music()}
+  else mus=null;trail=trail.filter(q=>perf-q.t<.9);
+  if(wasRush&&!on&&!g.over){spin={t:0,n:0,win:Math.random()*4|0};sparks=[]}wasRush=on;if(on)spin=null;
+  if(spin){spin.t+=dt;for(let i=spin.n;i<3;i++)reelPos[i]+=dt*(11-Math.min(6,spin.t*5));if(spin.n<3&&spin.t>.3+spin.n*.4){reelPos[spin.n]=spin.win;spin.n++;tone(520*spin.n,540*spin.n,.16,.12);noise(.3,.08,2400);shake=Math.max(shake,4);if(spin.n===3){coins(40,300);for(let i=0;i<5;i++)firework(VW/2+(i-2)*66,150+(i%2)*36,26,95);rings.push({x:p.x,y:p.y,t:.5,m:150});[0,4,7,12,16,19,24].forEach((k,i)=>note(523*2**(k/12),i*.065,.3,.09))}}if(spin.t>2.3)spin=null}
+  for(const q of sparks){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=60*dt;q.vx*=1-1.5*dt}sparks=sparks.filter(q=>q.t<q.T).slice(-260);
+  U.uT.value=perf;U.uBulb.value=Math.floor(g.boost/C.seg+.001);U.uRush.value=on?1:0;drawReels(on||spin?3:Math.floor(g.boost/C.seg/2+.001))}
+// Rush music: a made-up chiptune run that climbs a step every bar, like opening a treasure chest.
+function note(f,at,len,vol,type='square'){if(!ac||!fx.sound)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}
+function music(){if(!ac||!fx.sound)return;if(!mus)mus={i:0,at:ac.currentTime+.02};const st=.083;while(mus.at<ac.currentTime+.12){const i=mus.i++,bar_=i>>3,root=392*2**([0,2,3,5,7,8,10,12][Math.min(7,bar_)]/12),k=[0,4,7,12,16,12,7,4][i&7],w=mus.at-ac.currentTime;note(root*2**(k/12),w,.11,.06);if(!(i&1))note(root*2*2**(k/12),w+st/2,.06,.025);if(!(i&3))note(root/4,w,.2,.17,'triangle');if((i&3)===2)note(root/2,w,.1,.1,'triangle');mus.at+=st}}
+// Speed test: 8 seconds at night, half of it in a rush, the busiest the picture gets.
+function benchStep(raw,work,dt){const b=bench;b.left-=dt;if(b.skip>0){b.skip-=dt;return}if(!b.r&&b.s<5){b.r=1;if(!g.over)startRush()}b.f.push(raw);b.w+=work;b.s-=dt;if(b.s>0)return;const a=[...b.f].sort((x,y)=>x-y),sum=a.reduce((x,y)=>x+y,0);bench=null;time=b.time;labels();
+  $('result').textContent=`${(1000*a.length/sum).toFixed(0)} fps, slowest 1% ${(1000/a[Math.floor(a.length*.99)]).toFixed(0)} fps, ${(b.w/a.length).toFixed(1)} ms of work a frame\nScreen ${innerWidth}x${innerHeight} at ${devicePixelRatio}x, pixels ${grain}`;$('panel').hidden=false}
+const startRush=()=>{if(g.over||g.rush>0)return;g.boost=99.9;fill(g,true);for(const e of g.ev)react(e);g.ev=[]};
+const PICK={grain:v=>{if(v)grain=v;size();warmUp();return grain},look:v=>v?look=v:look,wide:v=>{if(v){WIDE=+v;reset();size();warmUp()}return String(WIDE)}};
+function labels(){$('time').textContent=TN[time];for(const k in PICK)for(const b of document.querySelectorAll(`[data-${k}]`))b.className=b.dataset[k]===({grain,look,wide:String(WIDE)})[k]?'on':''}
 const blurAll=fn=>e=>{e.currentTarget.blur();fn(e)};
-$('prev').onclick=blurAll(()=>setStyle(STYLES[(STYLES.indexOf(style)+2)%3]));$('next').onclick=$('name').onclick=blurAll(()=>setStyle(STYLES[(STYLES.indexOf(style)+1)%3]));$('time').onclick=blurAll(()=>{time=TIMES[(TIMES.indexOf(time)+1)%4];labels()});$('more').onclick=blurAll(()=>{$('panel').hidden=false});$('close').onclick=()=>{$('panel').hidden=true};
-for(const b of document.querySelectorAll('[data-grain]'))b.onclick=()=>{grain=b.dataset.grain;size();labels()};$('watch').onclick=()=>{demo=true;fx.sound=false;reset();$('panel').hidden=true};
-$('test').onclick=()=>{$('panel').hidden=true;demo=true;fx.sound=false;reset();bench={i:0,out:[],f:[],w:0,s:8,skip:1.5,left:28.5,time,was:style};time='night';setStyle('a')};
-size();labels();document.fonts?.load?.('16px "Press Start 2P"');document.fonts?.load?.('italic 16px "Racing Sans One"');requestAnimationFrame(frame);
+$('time').onclick=blurAll(()=>{time=TIMES[(TIMES.indexOf(time)+1)%4];labels()});$('rush').onclick=blurAll(()=>{if(demo||g.over){play();if(g.over)reset()}startRush()});$('more').onclick=blurAll(()=>{$('panel').hidden=false});$('close').onclick=()=>{$('panel').hidden=true};
+for(const k in PICK)for(const b of document.querySelectorAll(`[data-${k}]`))b.onclick=()=>{PICK[k](b.dataset[k]);labels()};$('watch').onclick=()=>{demo=true;fx.sound=false;reset();$('panel').hidden=true};
+$('test').onclick=()=>{$('panel').hidden=true;demo=true;fx.sound=false;reset();bench={f:[],w:0,s:8,skip:1.5,left:9.5,time};time='night'};
+size();labels();document.fonts?.load?.('16px "Press Start 2P"');requestAnimationFrame(frame);
