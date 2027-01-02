@@ -55,11 +55,10 @@ function powers(g,dt,V){const p=g.p,w=g.pow;
   for(const b of g.bills){b.y+=V*dt;b.x+=b.vx*dt;b.t+=dt;if(b.y<p.y+95)for(const c of g.cars)if((c.kind==='rival'||c.kind==='car')&&!(c.spinT>0)&&c.y>p.y-14&&Math.abs(b.x-c.x)<c.w/2+4&&Math.abs(b.y-c.y)<30){
       const s=Math.abs(c.x-p.x)>8?(c.x<p.x?-1:1):g.fr()<.5?-1:1;if(w)w.hits=(w.hits||0)+1;spinOut(g,c,s,300+g.fr()*160,{n:0,weak:'spill'},c.kind==='car'?V*.3:-40)}}
   g.bills=g.bills.filter(b=>b.y<H+60);
-  // Three coins blow a car up. Coins lean a little towards whoever is ahead.
-  for(const b of g.coins){b.y-=1150*dt;let aim=null;for(const c of g.cars)if(c.kind!=='husk'&&c.kind!=='truck'&&c.y<b.y&&b.y-c.y<520&&Math.abs(c.x-b.x)<62&&(!aim||c.y>aim.y))aim=c;if(aim)b.x+=clamp(aim.x-b.x,-260*dt,260*dt);for(const c of g.cars){if(c.kind==='husk'||Math.abs(b.x-c.x)>c.w/2+6||Math.abs(b.y-c.y)>c.h/2+12)continue;b.hit=1;
-      if(c.kind==='truck'){g.ev.push({e:'ting',x:c.x,y:c.y+c.h/2});break}
+  // Three coins blow a car up, six a truck. Coins lean a little towards whoever is ahead.
+  for(const b of g.coins){b.y-=1150*dt;let aim=null;for(const c of g.cars)if(c.kind!=='husk'&&c.y<b.y&&b.y-c.y<520&&Math.abs(c.x-b.x)<62&&(!aim||c.y>aim.y))aim=c;if(aim)b.x+=clamp(aim.x-b.x,-260*dt,260*dt);for(const c of g.cars){if(c.kind==='husk'||Math.abs(b.x-c.x)>c.w/2+6||Math.abs(b.y-c.y)>c.h/2+12)continue;b.hit=1;
       const s=Math.abs(c.x-p.x)>10?(c.x<p.x?-1:1):c.x<180?-1:1;c.hits=(c.hits||0)+1;c.lit=.07;c.vx+=s*25;
-      if(c.hits>=3){c.chain={n:0,weak:'cannon'};c.touch=1;g.ev.push({e:'blast',x:c.x,y:c.y});if(c.kind==='rival'){c.vx=s*200;wreck(g,c,'blast')}else{knock(g,c,c,s);if(g.pow)g.pow.hits=(g.pow.hits||0)+1}c.lift=95}
+      if(c.hits>=(c.kind==='truck'?6:3)){const truck=c.kind==='truck';if(truck){c.kind='car';c.skin='truck'}c.chain={n:0,weak:'cannon'};c.touch=1;g.ev.push({e:'blast',x:c.x,y:c.y});if(c.kind==='rival'){c.vx=s*200;wreck(g,c,'blast')}else{knock(g,c,c,s);if(g.pow)g.pow.hits=(g.pow.hits||0)+1}c.lift=truck?45:95}
       g.ev.push({e:'coinhit',x:b.x,y:b.y});break}}
   g.coins=g.coins.filter(b=>!b.hit&&b.y>p.y-430)}
 // How a car flies when a rush hits it: over your roof, or burst aside. Trucks always burst, as they would cover the whole road.
