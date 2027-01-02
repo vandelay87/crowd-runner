@@ -53,7 +53,7 @@ A few seconds, earned mostly by wrecks, when the car is faster and smashes throu
 _Avoid_: Boost, nitro, turbo, jackpot
 
 **Slot machine**:
-What the driver stole, and why he is hunted. Wrecks light its three reels one after another; when all are lit, a rush starts and the reels spin until it ends, then stop on a power-up.
+What the driver stole, and why he is hunted. Wrecks light its three reels one after another; when all are lit, a rush starts and the reels spin, then stop one by one as it ends to pay out a power-up.
 _Avoid_: Fruit machine, one-armed bandit
 
 **Combo**:
@@ -68,11 +68,11 @@ A few seconds' advantage that the slot machine pays out at random as a rush ends
 _Avoid_: Modifier, upgrade, weapon, pickup, bonus
 
 **Money spill**:
-The power-up that works behind: cash pours out of the slot machine and rivals following it swerve and spin.
+The power-up that works behind: cash pours out of the slot machine, and cars caught in it, beside or behind, spin out.
 _Avoid_: Coin slip, oil slick
 
 **Coin cannon**:
-The power-up that works ahead: the slot machine fires coins forward by itself and knocks cars aside.
+The power-up that works ahead: the slot machine fires coins forward by itself, and enough hits blow up a car or a truck.
 _Avoid_: Gun
 
 **Solid gold**:
