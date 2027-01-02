@@ -1,5 +1,5 @@
 // PROTOTYPE, THROWAWAY (issue #26). Everything that is new in the new look. The old look is still in the other files; NL switches between them.
-let NL=true,headSize='1.5',debris='on',blood='rare',font='press',sheet=false,carW=1.1; // carW: how much wider your car is drawn. What it hits is unchanged.
+let NL=true,headSize='1.5',debris='on',blood='rare',font='mix',sheet=false,carW=1.1; // carW: how much wider your car is drawn. What it hits is unchanged.
 const YS=()=>NL?.05:.14; // how finely your car turns: about 3 degrees a picture, was 8
 
 // ---- Curved models. The old cars are flat-sided boxes; these have rounded surfaces that catch the light smoothly.
@@ -13,33 +13,36 @@ Object.assign(Build.prototype,{
 });
 const CHROME=(x,y)=>y>.5?'#ffffff':y>.1?'#c4dcf0':y>-.3?'#51637f':'#b9a99a';
 const keyed=(K,z)=>{let i=0;while(i<K.length-2&&z>K[i+1][0])i++;const a=K[i],b=K[i+1],u=clamp((z-a[0])/(b[0]-a[0]),0,1),s=u*u*(3-2*u);return a.map((v,n)=>v+(b[n]-v)*(n?(s+u)/2:u))};
+// The slot machine stands on the back seat: between the front seats and the seat's padded back, which hides its foot.
+// It slides across the seat in seven small steps, from -4.5 to 4.5, and tips a little as it goes.
+const SEAT={y:15,z:15,step:1.5},seatOf=i=>({x:i*SEAT.step,y:SEAT.y,z:SEAT.z,rot:[-.06,-.05*i/3,-.09*i/3]});
 const N_={
 wheels(b){for(const s of[-1,1]){b.wheel(s*17.5,6.5,-21,6.5,7,'#17171d','#ffffff');b.wheel(s*16.4,7,29,7,7.5,'#1d1d25','#ffffff')}},
 body(b){const R='#ee1c2e',D='#8f0f22',I='#4a1730';b.turn(0,0,0,0,3.5,0,b=>{
   // Width and height of the body along its length: a tapered nose, a slim waist, wide back wings and a rounded tail.
   const K=[[-38,9,7.5],[-36.5,14.5,9],[-33,18,10.6],[-25,19.6,11.8],[-10,19,12.6],[3,18.3,12.4],[14,19.8,13.6],[24,20.8,14.8],[31,19.6,13.8],[35.5,16.4,11.4],[37.5,11.5,9.4]];
-  const zs=[-38,-37.3,-36.5,-35,-33,-30,-27,-23,-19,-15,-14,-13.9,-9,-4,1,6,11,16,21,25,25.1,28,31,33.5,35.5,36.7,37.5];
-  const P=zs.map(z=>{const[,w,y]=keyed(K,z),cab=z>-14&&z<25.05,d=cab?8:y+.5,e=cab?8:y+1.9,h=[[.86,2],[.97,4],[1,y*.5],[1,y*.62],[.985,y*.82],[.93,y*.95],[.84,y+.2],[.76,y+.2],[.74,d]];return[...h.map(([a,v])=>[-a*w,v,z]),[-.36*w,(d+e*2)/3,z],[0,e,z],[.36*w,(d+e*2)/3,z],...h.slice().reverse().map(([a,v])=>[a*w,v,z])]});
-  const J=P[0].length;b.skin(P,(i,j)=>{const q=Math.min(j,J-2-j),cab=zs[i]>-14&&zs[i]<25;return q===0?D:q===2?'#f4f7fb':q>=7&&cab?I:q===6&&cab?'#ff5a64':R});
+  const zs=[-38,-37.3,-36.5,-35,-33,-30,-27,-23,-19,-15,-14,-13.9,-9,-4,1,6,11,16,21,25,27,27.1,29,31,33.5,35.5,36.7,37.5];
+  const P=zs.map(z=>{const[,w,y]=keyed(K,z),cab=z>-14&&z<27.05,d=cab?8:y+.5,e=cab?8:y+1.9,h=[[.86,2],[.97,4],[1,y*.5],[1,y*.62],[.985,y*.82],[.93,y*.95],[cab?.9:.84,y+.2],[cab?.875:.76,y+.2],[cab?.865:.74,d]];return[...h.map(([a,v])=>[-a*w,v,z]),[-.36*w,(d+e*2)/3,z],[0,e,z],[.36*w,(d+e*2)/3,z],...h.slice().reverse().map(([a,v])=>[a*w,v,z])]});
+  const J=P[0].length;b.skin(P,(i,j)=>{const q=Math.min(j,J-2-j),cab=zs[i]>-14&&zs[i]<27;return q===0?D:q===2?'#f4f7fb':q>=7&&cab?I:q===6&&cab?'#ff5a64':R});
   for(const i of[0,P.length-1]){const s=i?1:-1;for(let j=0;j<J-1;j++){const n=[0,0,s];b.face([P[i][j],P[i][j+1],[0,7,zs[i]],[0,7,zs[i]]],[n,n,n,n],D,0)}}
   for(const s of[-1,1]){b.ball(s*16,13.2,22,4.5,4.4,15,R).ball(s*14.6,10.8,35.2,5.3,4.3,2.6,CHROME).ball(s*14.6,10.8,36.2,4.5,3.6,2.1,'#5a0614',1).ball(s*14.6,10.8,37,3.7,2.8,2.1,'#ff1a1a',1).ball(s*14.2,11.6,38.6,1.3,1,.9,'#ffd0b0',1).ball(s*14,8.5,-36,4,2.8,2.2,'#fff6cf',1).ball(s*8.5,3.4,37.5,2,1.6,2,'#c4dcf0').ball(s*21,15.5,-10,2.6,2,1.6,CHROME)}
   b.ball(0,5.6,36.4,18.5,2.3,2.9,CHROME).ball(0,4.6,-37,16.5,2.2,2.6,CHROME).box(-5,5,7.5,11,37,38.3,'#ffe9a8').box(-.7,.7,13.6,15.6,-34,-15,'#f4f7fb');
   // A wraparound windscreen in a chrome frame.
   const arc=(y,dz,r=17.4)=>[...Array(13)].map((_,i)=>{const u=i/6-1;return[u*r,y,-17+u*u*6+dz]});b.skin([arc(12.4,0),arc(20.6,3.2,16.6)],(i,j)=>j===3||j===4?'#e2fbff':'#7fd8f8').skin([arc(20.4,3,16.8),arc(22.4,3.8,16.6)],'#ffffff');
-  for(const s of[-1,1])b.ball(s*9,13,3.5,7.4,7.5,2.6,'#fff0d0');b.ball(0,10.5,25,17,6.5,3,'#fff0d0')})},
+  for(const s of[-1,1])b.ball(s*9,13,3.5,7.4,7.5,2.6,'#fff0d0');b.ball(0,9,15,17,3,9,'#e8d3ac');b.box(-17.6,17.6,7,19,23.4,26.8,'#dcb87c',[.8,.3,.3]);for(let i=0;i<=16;i++)b.ball(-15.6+i*1.95,18.8,25.1,1.9,1.9,1.9,'#f0d4a0',0,6,8);for(const q of[-6,6])b.box(q-.45,q+.45,10,21,23,27.1,'#a87c46')})},
 torso(b){b.ball(-9,22,-1.5,8.6,10.5,5.6,(x,y,z)=>{const h=rnd(Math.round(x*3.2)+Math.round(y*3.4)*7+(z>0?40:0),3);return h<.2?'#ff3d9a':h<.38?'#18b7a6':'#ffd21f'}).ball(-9,31,-1.5,3.6,4,3.4,'#e5a273')},
 // Everything about the head scales with r, so its size is one number.
 head(b,r){const y=31.5+r*.9;b.turn(0,0,0,-9,y,-2,b=>{b.ball(0,0,0,r,r*1.02,r,(x,v,z)=>z>-.05||v>.3?'#b9601f':'#f2b688');
   b.ball(0,.3*r,.02*r,r*1.02,r*.86,r*1.02,'#b9601f');for(const s of[-1,1])b.ball(s*r*1.02,-.14*r,-.12*r,r*.2,r*.28,r*.2,'#f2b688').box(s*r*1.04-.5,s*r*1.04+.5,.0*r,.16*r,-.95*r,-.1*r,'#15101f');b.box(-.85*r,.85*r,-.16*r,.16*r,-1.1*r,-.9*r,'#15101f')})},
-slot(b,rot){b.turn(...rot,SLOT.x,SLOT.y,SLOT.z,b=>{const G='#ffb41f',V='#6a2bd0';
+slot(b,o){b.turn(...o.rot,o.x,o.y,o.z,b=>{const G='#ffb41f',V='#6a2bd0';
   b.box(-20,20,0,21,-5,4,G).box(-20,20,21,28,-5,4,V,[1,0,0]).ball(0,28,-.5,13,4.5,4.3,G).ball(0,29,2.2,5,2.6,3,'#ff3ea5',1).box(-20,20,0,3,4,6.5,G).box(-19.6,19.6,3,20,4,4.6,'#1c1020').box(-20,20,20,21,-5,5.5,'#fff3b0').box(20,22.5,5,10,-2.5,2.5,'#f4f7fb');
   SLOT.bulbs.forEach(([x,y],i)=>b.box(x-1.5,x+1.5,y-1.5,y+1.5,4,4.8,'#ffe45c',[0,0,0],10+i))})}
 };
 const mk=fn=>{const b=new Build();fn(b);return b.geo()},HEADS=['1.2','1.5','1.8'],headR=s=>5*s;
 Object.assign(MODELS,{wheels2:mk(N_.wheels),body2:mk(N_.body),torso2:mk(N_.torso)});for(const h of HEADS)MODELS['head'+h]=mk(b=>N_.head(b,headR(+h)));
-for(const k of['L','M','R']){SLOT.rots['slot2'+k]=SLOT.rots['slot'+k];MODELS['slot2'+k]=mk(b=>N_.slot(b,SLOT.rots['slot'+k]))}
-MODELS.all2=mk(b=>{N_.wheels(b);N_.body(b);N_.torso(b);N_.head(b,7.5);b.ball(-9,31,8,5,7,4,'#a5501c');N_.slot(b,[-.1,0,0]);b.ball(23,36,18,3,3,3,'#ff2436',1)});
-const SMOOTH=new Set(['wheels2','body2','torso2','all2','slot2L','slot2M','slot2R',...HEADS.map(h=>'head'+h)]);
+const SEATS={};for(let i=-3;i<=3;i++){const k='slot2_'+i;SEATS[k]=seatOf(i);SLOT.rots[k]=SEATS[k].rot;MODELS[k]=mk(b=>N_.slot(b,SEATS[k]))}
+MODELS.all2=mk(b=>{N_.wheels(b);N_.body(b);N_.torso(b);N_.head(b,7.5);b.ball(-9,31,8,5,7,4,'#a5501c');N_.slot(b,seatOf(0));b.ball(23,36,SEAT.z,3,3,3,'#ff2436',1)});
+const SMOOTH=new Set(['wheels2','body2','torso2','all2',...Object.keys(SEATS),...HEADS.map(h=>'head'+h)]);
 
 // ---- Pixel drawings. Drawn large, then one dot in every four is kept, so edges are hard like hand-placed pixels. A dark line goes round the outside.
 const PX=new Map();
@@ -190,10 +193,10 @@ function carNew(c){const rot=c.husk?c.rot:g.over?c.rot:yaw_.x,nose=c.husk?0:Math
   arm(bone(sh,el,hand,2.9*px,2.2*px),5);ax.fillStyle='#ffffff';ax.fillRect(hand[0]-4|0,hand[1]-1|0,3,1);ax.fillStyle=Math.floor(perf*6)%3?'#ff7a1c':'#ffe14d';ax.fillRect(hand[0]-5|0,hand[1]-1|0,1,1);
   // The head turns into the corner a little before the car does, and nods to the music.
   const hs_=sprite('head'+headSize,clamp(rot*1.35,-.62,.62),0,a,fl),hq=leanStamp(hs_,p[0],p[1]+beat/lowS,p[2],cx,dy),head={s:hs_,q:hq};
-  const sx=slide.x*Math.cos(rot),m=S(X+sx,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0,slot=put(slide.x<-2?'slot2L':slide.x>2?'slot2R':'slot2M',m[0],m[1]-hop/lowS);
+  const si=clamp(Math.round(slide.x*.53/SEAT.step),-3,3),sk='slot2_'+si,so=SEATS[sk],hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0,slot=put(sk,p[0],p[1]-hop/lowS);
   face_(slot,cx);
   // The lever swings loose in turns. When a rush starts he reaches back, still facing forward, and hauls it down.
-  const u=pull<0?0:pull/PULL,down=u<.28?0:u<.5?((u-.28)/.22)**2:u<.72?1:Math.max(0,1-(u-.72)/.1),th=down*1.35+lever.x*.5,sw=lever.x*.5,LX=SLOT.x+22,LY=SLOT.y+7.5,LZ=SLOT.z,piv=at(slot,LX,LY,LZ),knob=at(slot,LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)),stick=bone(piv,mixP(piv,knob,.5),knob,1*px,1*px,8);
+  const u=pull<0?0:pull/PULL,down=u<.28?0:u<.5?((u-.28)/.22)**2:u<.72?1:Math.max(0,1-(u-.72)/.1),th=down*1.35+lever.x*.5,sw=lever.x*.5,LX=so.x+22,LY=so.y+7.5,LZ=so.z,piv=at(slot,LX,LY,LZ),knob=at(slot,LX+1.5+sw*9,LY+17*Math.cos(th),LZ+17*Math.sin(th)),stick=bone(piv,mixP(piv,knob,.5),knob,1*px,1*px,8);
   blob(stick,LN,1);blob(stick,'#dfe9f4');const kn=[[...knob,3.5*px]];blob(kn,LN,1);blob(kn,fl==='gold'?'#ffc81e':'#ff2436');blob([[knob[0]-1.2*px,knob[1]-1.2*px,1.1*px]],'#ffd0d0');
   if(pull>=0){const e=u<.28?1-(1-u/.28)**3:u<.74?1:Math.max(0,1-(u-.74)/.26),s0=at(torso,-3,29,0),rest=at(body,2,22,-4),h=mixP(rest,knob,e),mid=[(s0[0]+h[0])/2,Math.min(s0[1],h[1])-(7-down*4)*px*e],b=bone(s0,mid,h,3.1*px,2.5*px,16);arm(b,6);blob([[h[0],h[1],3.4*px]],LN,1);blob([[h[0],h[1],3.4*px]],SK)}
   // The hair: one windswept mane from the crown of his head down to the tips. Each lock lies over the head first, then streams free.
@@ -217,6 +220,7 @@ function fancy(s,z,c,f=font){const F=FONTS[f],q=f==='press'||f==='silk'?Math.max
   let top=h,bot=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(on(x,y)){top=Math.min(top,y);bot=Math.max(bot,y)}const e=q>=24?2:1,cv=document.createElement('canvas');cv.width=w;cv.height=h+2;const x2=cv.getContext('2d'),I=x2.createImageData(w,h+2),p=I.data,C=rgb(c),set=(x,y,k)=>{const j=(y*w+x)*4;p[j]=k[0]*255;p[j+1]=k[1]*255;p[j+2]=k[2]*255;p[j+3]=255},small=q<12;
   for(let y=0;y<h+2;y++)for(let x=0;x<w;x++){if(on(x,y)){const u=(y-top)/Math.max(1,bot-top),b=Math.floor(u*6)/5;set(x,y,snap(small?(u<.4?mixA(C,[1,1,1],.45):C):!on(x,y-1)&&u<.6?[1,1,1]:b<.5?mixA(mixA(C,[1,1,1],.6),C,b*2):mixA(C,mixA(C,[.35,.05,.3],.55),b*2-1)))}else{let t=0;for(let i=-e;i<=e&&!t;i++)for(let j=-e-1;j<=e;j++)if(on(x+i,y+j)){t=1;break}if(t)set(x,y,[.07,.03,.12])}}
   x2.putImageData(I,0,0);o={cv,w,base:q+3};TX.set(key,o);return o}
-function fancyTxt(s,x,y,z,c,al,f){const o=fancy(s,z,c,f);x=Math.round(x*hs);y=Math.round(y*hs);hud.drawImage(o.cv,al==='left'?x-4:al==='right'?x-o.w+4:Math.round(x-o.w/2),y-o.base)}
+// 'mix' is the owner's choice: Bungee for the big shouts, Press Start 2P for scores and small text.
+function fancyTxt(s,x,y,z,c,al,f){f??=font==='mix'?(al==='center'&&z>=20?'bungee':'press'):font;const o=fancy(s,z,c,f);x=Math.round(x*hs);y=Math.round(y*hs);hud.drawImage(o.cv,al==='left'?x-4:al==='right'?x-o.w+4:Math.round(x-o.w/2),y-o.base)}
 // The fonts side by side.
 function fontSheet(){rect(0,0,VW,VH,'#120a2e');let y=52;txt_old('BEFORE',VW/2-160,y-22,11,'#ff6ac1','left');txt_old('12450 TRIPLE x12',VW/2-160,y+6,20,'#ffd34d','left');y+=74;for(const k in FONTS){fancyTxt(FONTS[k][0],VW/2-160,y-24,11,'#8fe9ff','left','press');fancyTxt('SCORE 12450',VW/2-160,y+6,20,'#ffffff','left',k);fancyTxt('TRIPLE!',VW/2-160,y+42,30,'#ff7ae0','left',k);fancyTxt('x12',VW/2+168,y+42,38,'#ffd34d','right',k);y+=112}}

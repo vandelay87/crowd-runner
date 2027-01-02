@@ -19,7 +19,7 @@ const E={throwEnds:460,rushLen:5,rushSpeed:1.35,rushWreck:14,rushMiss:4,saveWrec
 const COMBO=['both','pile','streak','old'];
 const C={win:{short:3,mid:4.5,long:6.5},shrink:.96,minWin:2,missAdd:1,seg:100/6,smash:50};
 const windowOf=g=>Math.max(C.minWin,C.win[g.o.win]*C.shrink**(g.mult-1));
-const DEF={rearEnd:true,power:true,chain:true,reels:'before',powLen:1,hurt:false,safe:false,end:'rush',combo:'both',win:'mid',packs:'drift',pileFill:true,smash:'score',missKeeps:true,wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:false,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
+const DEF={rearEnd:true,unseen:false,headOn:true,care:true,power:true,chain:true,reels:'before',powLen:1,hurt:false,safe:false,end:'rush',combo:'both',win:'mid',packs:'drift',pileFill:true,smash:'score',missKeeps:true,wallEnds:true,hunt:true,ease:true,swarm:true,attack:true,mods:false,traffic:true,speed:'chosen',rivals:'eager',ram:'hard'};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // NEW. Power-ups: seconds each lasts, before the length setting.
 const POWERS=['spill','cannon','gold'],POW={spill:6,cannon:5,gold:6};
@@ -135,6 +135,7 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
         if(rank&&c.st==='close'){gx=p.x+c.side*(58+46*rank+c.ox+6*Math.sin(g.t*1.3+c.wob));const q=clamp(gx,L+19,R-19);if(Math.abs(q-gx)>24)gy+=58*rank;gx=q;gy+=16*Math.sin(g.t*.9+c.wob*2)}else rank=0}
       else if(rank){c.side=lead.side;c.st='close';const o=gx+c.side*44*rank;gx=clamp(o,L+19,R-19);if(Math.abs(o-gx)>16)gy+=64*rank}
       if(!rank&&(gx<L+18||gx>R-18)){c.side*=-1;gx=p.x+c.side*58}
+      if(g.o.care&&c.y<p.y-50&&Math.abs(c.x-p.x)<(c.w+p.w)/2+6)gy=p.y-170;
       const near=Math.abs(c.y-p.y)<50&&Math.abs(c.x-p.x)<110;
       if(c.st==='close'){if(near&&!rank)c.tm-=dt*(1+2*g.heat);if(c.tm<=0&&g.o.attack&&g.quiet<=0&&g.t>A.open+(soft(g)?2:0)){c.st='wind';c.tm=A.wind}}
       else if(c.st==='wind'){gx+=c.side*16;c.tm-=dt;if(c.tm<=0){c.st='lunge';g.lunges=(g.lunges||0)+1;g.first??=g.t;c.tm=.38;c.side=c.x<p.x?-1:1}}
@@ -159,6 +160,8 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
           else{c.stun=.15;c.st='close';c.tm=1.2;if(!(p.ramT>0)){if(g.rush>0){c.touch=1;c.chain={n:0};wreck(g,c,'shock');continue}if(!g.M.crash)g.boost-=B.hurt;p.ramT=.6;g.rams=(g.rams||0)+1;if(B.shove){p.vx=-s*B.shove*(heavy?.5:1)*(1+.35*g.heat);p.stun=B.stun;p.flung=.5;g.ev.push({e:'ram',dir:-s,x:p.x,y:p.y})}}}
           g.ev.push({e:mine?'slam':'hurt',x:p.x+s*20,y:(p.y+c.y)/2,f:rel})}}
       else if(g.rush>0&&c.y<p.y){c.touch=1;c.chain={n:0};c.vx=s*(120+g.fr()*260);c.lift=110+g.fr()*90;if(chain)fling(g,c,s);const v=c.vx;wreck(g,c,'rear');if(chain)c.vx=v}
+      // NEW (issue #26). Driving into the back of a rival ends the run, just like traffic. One you have only just slammed does not count.
+      else if(g.o.headOn&&g.M.crash&&c.y<p.y&&c.vy>40&&!(c.touch>0)&&p.inv<=0){g.headOns=(g.headOns||0)+1;if(!survive(g,'HEAD ON INTO A RIVAL')&&g.over)return;c.touch=0;wreck(g,c,'traffic')}
       else{const q=c.y<p.y?-1:1;c.y+=q*h.oy;c.vy=q*90}}
     else if(h.side){const rel=(p.vx-c.vx)*s;
       if(c.kind==='truck'){p.x-=s*h.ox;if(rel>0)p.vx=-s*rel*.35;if(rel>200){g.ev.push({e:'scrape',x:p.x+s*20,y:p.y});if(!g.M.crash)g.boost-=2}}
@@ -166,6 +169,8 @@ function step(g,dt,tx){if(g.over)return;g.t+=dt;const p=g.p;
     else if(c.y<p.y){crash(g,c);if(g.over)return}}
   // Everyone else: traffic and flying wrecks take rivals out.
   for(const a of g.cars)if(a.kind==='rival')for(const b of g.cars){if(a===b||a.dead)continue;if(b.kind==='husk'&&b.hot<=0)continue;const h=hit(a,b);if(!h)continue;
+    // Just below the screen, rivals pass through traffic, so that no crash is wasted where nobody can see it.
+    if(!g.o.unseen&&a.y>PY+115&&b.kind!=='husk'&&b.kind!=='rival')continue;
     const s=a.x<b.x?-1:1;
     if(b.kind==='husk'){if(Math.abs(a.vx-b.vx)>(chain?150:T.pin)){if(b.mine){a.touch=1;link(a,b)}wreck(g,a,'pinball')}}
     else if(b.kind==='rival'){const rel=(a.vx-b.vx)*-s;a.x+=s*h.ox/2;b.x-=s*h.ox/2;

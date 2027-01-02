@@ -10,11 +10,12 @@ const roadside=tm=>({...still(5,'',[0,-92,360,300],(t,was)=>{const at=x=>was<x&&
   if(at(2))for(const q of peds)q.st='panic';if(at(3.2))for(const q of peds){const d=q.d;q.force='comic';hitPed(q);q.vx=0;q.d=d}}),world:1,tod:tm});
 // A cop that does not look where it is going.
 const intoTraffic=k=>inGame(2.6,()=>{stage('edge');script=null;g.p.x=tx=120;g.cars=[{kind:'rival',skin:k,blind:1,x:190,y:PY+50,vx:0,vy:0,w:45,h:58,st:'close',tm:9,side:1,off:0,stun:0,touch:0,pack:1,idx:0,wob:0,ox:0},{kind:'car',x:192,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:0}]},[35,-60,260,240]);
+const intoRival=()=>inGame(3.4,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.o.care=false;g.cars=[{kind:'rival',skin:'cop',blind:1,x:182,y:PY-430,vx:0,vy:1000,w:45,h:58,st:'close',tm:9,side:1,off:0,stun:9,touch:0,pack:1,idx:0,wob:0,ox:0}]},[0,-50,240,220]);
 const CARBOX=[0,-20,200,150],SHOWS={
  'People by the road':{'By day':roadside(0),'At sunset':roadside(1),'At night':roadside(2)},
  'People being hit':{'Tourist':pedScene('tourist','comic'),'Old lady':pedScene('lady','comic'),'Ice cream seller':pedScene('seller','comic'),'Tourist, blood':pedScene('tourist','blood'),'Old lady, blood':pedScene('lady','blood'),'Seller, blood':pedScene('seller','blood')},
  'Wrecks':{'Cops':wreckScene('cop'),'Gang':wreckScene('gang'),'FBI':wreckScene('fbi'),'Cop drives into traffic':intoTraffic('cop'),'Explosion only':still(1.3,'#6b6b6b',[0,-30,120,110],(t,was)=>{if(was<.2&&t>=.2)boom(180,PY,1.1)})},
- 'Your car':{'Turning':inGame(4,()=>stage('slalom'),CARBOX),'Lever pull':inGame(1.6,()=>stage('lever'),CARBOX),'Smoking':inGame(3,()=>{stage('lever');g.rush=0;g.boost=0;script=null;pull=-1;drag=.5},[0,-20,130,100]),'Crash':inGame(3.6,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.cars=[{kind:'car',x:184,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:1}]},[0,-50,240,220]),'Money spill':inGame(4,()=>{stage('slalom');givePower('spill')},[0,40,240,250])},
+ 'Your car':{'Turning':inGame(4,()=>stage('slalom'),CARBOX),'Lever pull':inGame(1.6,()=>stage('lever'),CARBOX),'Smoking':inGame(3,()=>{stage('lever');g.rush=0;g.boost=0;script=null;pull=-1;drag=.5},[0,-20,130,100]),'Crash into a cop':intoRival(),'Crash':inGame(3.6,()=>{stage('edge');script=null;g.p.x=tx=180;g.o.safe=false;g.cars=[{kind:'car',x:184,y:PY-430,vx:0,vy:400,w:45,h:58,stun:0,hue:1}]},[0,-50,240,220]),'Money spill':inGame(4,()=>{stage('slalom');givePower('spill')},[0,40,240,250])},
  'Day and night':{'A whole day in 20 seconds':inGame(20,()=>{stage('edge');g.cars=[];script=null;g.quiet=99},[0,-100,360,560])}
 };
 const gv=()=>$('view'),gx=()=>gv().getContext('2d');
