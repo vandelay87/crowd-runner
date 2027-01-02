@@ -1,0 +1,50 @@
+// PROTOTYPE. Style A: how arcade machines like OutRunners did it. The road is drawn line by line, and everything else is a flat
+// picture that gets bigger as it comes closer. The pictures are small snapshots of the 3D models, cut down to Mega Drive colours.
+const ax=document.getElementById('px').getContext('2d',{alpha:false});
+const BANDS=[0,230,700],sprites=new Map(),bakeScene=new THREE.Scene(),bakeCam=new THREE.PerspectiveCamera();let bakes=0,bakeMs=0;
+const bakeMesh=new THREE.Mesh(MODELS.cop,carMat);bakeMesh.rotation.order='YXZ';bakeScene.add(bakeMesh);
+function bake(key,type,yaw,roll,band,flash){const t0=performance.now(),D=200,f=210,H=314,a=BANDS[band],k=f/(D+a),s=lowS*(band?cam.f/(cam.D+BANDS[band]*.62)/k:1);
+  bakeMesh.geometry=MODELS[type];bakeMesh.material=flash==='rush'?rushMat:flash?flashMat:type==='player'?youMat:carMat;bakeMesh.position.set(0,0,-a);bakeMesh.rotation.set(0,yaw,roll);bakeMesh.updateMatrixWorld();
+  const bb=MODELS[type].boundingBox;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const v=new THREE.Vector3();const see=(x,y,z)=>{v.set(x,y,z).applyMatrix4(bakeMesh.matrixWorld);const q=f/(D-v.z),X=v.x*q,Y=(v.y-H)*q;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)};
+  for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z])see(x,y,z);
+  const w=Math.max(4,Math.ceil((x1-x0)*s)+4),h=Math.max(4,Math.ceil((y1-y0)*s)+4),u=2/s;x0-=u;y1+=u;x1=x0+w/s;y0=y1-h/s;
+  bakeCam.projectionMatrix.makePerspective(x0/f*10,x1/f*10,y1/f*10,y0/f*10,10,9000);bakeCam.projectionMatrixInverse.copy(bakeCam.projectionMatrix).invert();bakeCam.position.set(0,H,D);bakeCam.updateMatrixWorld();
+  U.uBake.value=1;U.uShine.value=0;U.uFogOn.value=0;const keep=[U.uBulb.value,U.uRush.value];U.uBulb.value=0;U.uRush.value=0;
+  const T=new THREE.WebGLRenderTarget(w,h);gl.setRenderTarget(T);gl.setClearColor(0,0);gl.clear();gl.render(bakeScene,bakeCam);const d=new Uint8Array(w*h*4);gl.readRenderTargetPixels(T,0,0,w,h,d);gl.setRenderTarget(null);T.dispose();[U.uBulb.value,U.uRush.value]=keep;U.uBake.value=0;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),o=I.data,on=(X,Y)=>X>=0&&Y>=0&&X<w&&Y<h&&d[((h-1-Y)*w+X)*4+3]>40;
+  for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const i=((h-1-Y)*w+X)*4,j=(Y*w+X)*4;if(on(X,Y)){const q=((X+Y)&1)*12-6;for(let n=0;n<3;n++)o[j+n]=Math.round(clamp(d[i+n]*1.06+q,0,255)/36.43)*36.43;o[j+3]=255}
+    else if(on(X-1,Y)||on(X+1,Y)||on(X,Y-1)||on(X,Y+1)){o[j]=18;o[j+1]=10;o[j+2]=30;o[j+3]=255}}
+  x.putImageData(I,0,0);const S_={c,w,h,ox:-x0*s,oy:(y1+H*k)*s,s:s*k,k};
+  if(type==='player'){const at=(px,py,pz)=>{const p=new THREE.Vector3(px,py,pz).multiplyScalar(SLOT.s).applyEuler(new THREE.Euler(SLOT.lean,0,0)).add(new THREE.Vector3(SLOT.x,SLOT.y,SLOT.z)).applyMatrix4(bakeMesh.matrixWorld),q=f/(D-p.z);return[(p.x*q-x0)*s,(y1-(p.y-H)*q)*s]};S_.bulbs=SLOT.bulbs.map(([a,b])=>at(a,b,11));S_.reel=[at(-12.5,38.5,10),at(12.5,23.5,10)]}
+  sprites.set(key,S_);bakes++;bakeMs+=performance.now()-t0;return S_}
+function sprite(type,rot,roll,a,flash,husk){let yw=Math.round(-rot/.14)*.14,rl=0;if(husk){yw=.5;rl=(Math.round(roll/(Math.PI/4))%8+8)%8*Math.PI/4}yw=clamp(yw,-.63,.63);const band=a<110?0:a<430?1:2,ph=Math.round(tod),bl=(type==='cop'||type==='fbi')?perf*3%1>.5?1:0:0;
+  const key=[type,yw.toFixed(2),rl.toFixed(1),band,ph,flash||'',bl].join();return sprites.get(key)||(U.uT.value=bl?.2:0,light(),bake(key,type,yw,rl,band,flash))}
+function stamp(s,X,Y,k,clipY){const z=k*lowS/s.s,w=Math.max(1,Math.round(s.w*z)),h=Math.max(1,Math.round(s.h*z)),x=Math.round(X*lowS-s.ox*z),y=Math.round(Y*lowS-s.oy*z);if(x>LW||x+w<0||y>LH)return null;ax.drawImage(s.c,x,y,w,h);return[x,y,z]}
+// Mega Drive see-through: every other pixel, as a pattern fixed to the screen grid so it never turns into stripes.
+const INK={shade:'#120a1e',red:'#ff283c',blue:'#3c6eff',beam:'#ffe696',pink:'#ff3ea5',cyan:'#2ee6ff',gold:'#ffc83c'},pat={};for(const k in INK){const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle=INK[k];x.fillRect(0,0,1,1);x.fillRect(1,1,1,1);pat[k]=ax.createPattern(c,'repeat')}
+function ghostBox(n,x0,y0,w,h){ax.fillStyle=pat[n];for(let i=0;i<h;i++){const v=(i+.5)/h*2-1,r=n==='shade'?1:n==='beam'?.45-.35*v:Math.sqrt(1-v*v),W_=Math.round(w*r);ax.fillRect(Math.round(x0-W_/2),y0+i,W_,1)}}
+function ghostAt(n,x,a,w,l){const p=S(x,a+l/2),q=S(x,a-l/2),y=p[1]*lowS|0;ghostBox(n,(p[0]+q[0])/2*lowS,y,w*(p[2]+q[2])/2*lowS,Math.min(300,Math.max(1,(q[1]-p[1])*lowS|0)))}
+let sky2=null,sky2key='';const ck=new Map();const C7=(c,m=1)=>{const k=Math.round(c[0]*m*7)*64+Math.round(c[1]*m*7)*8+Math.round(c[2]*m*7);let s=ck.get(k);if(!s)ck.set(k,s=css(snap(c.map(v=>v*m))));return s};
+function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lowS;if(key!==sky2key){sky2key=key;sky2=paintSky(lowS,true)}
+  const sx=Math.round(shakeX*lowS),sy=Math.round(shakeY*lowS);ax.setTransform(1,0,0,1,0,0);const hz=cam.hor+e1*cam.f;ax.fillStyle=C7(pal.top);ax.fillRect(0,0,LW,LH);ax.setTransform(1,0,0,1,sx,sy);ax.drawImage(sky2,Math.round((VW/2-b1*cam.f-SKYW/2)*lowS),Math.round((hz-HZ)*lowS));ax.fillStyle=C7(pal.sea[0]);
+  const things=[];scenery((t,x,a,h)=>things.push({a,f:()=>{if(a>2600&&t!=='boat')return;const p=S(x,a,h),s=sprite(t,t==='lamp'&&x>180?0:0,0,a);if(t==='lamp'&&x>180){ax.save();ax.scale(-1,1);ax.translate(-2*(p[0]*lowS|0),0);stamp(s,p[0],p[1],p[2]);ax.restore()}else stamp(s,p[0],p[1],p[2]);if(t==='lamp'&&pal.night>.6&&a<900)ghostAt(x>180?'cyan':'pink',x+(x>180?-45:45),a,120,110)}}));
+  for(const c of list)things.push({a:PY-c.y-c.h/2,f:()=>car2(c)});for(const q of parts)things.push({a:PY-q.y,f:()=>{const p=S(q.x,PY-q.y,q.h),z=Math.max(1,Math.round(q.r*1.3*p[2]*lowS));ax.fillStyle=q.c;ax.fillRect(p[0]*lowS|0,p[1]*lowS|0,z,z)}});
+  for(const q of smoke)things.push({a:PY-q.y,f:()=>{const p=S(q.x,PY-q.y,q.h),r=q.r*p[2]*lowS|0,X=p[0]*lowS|0,Y=p[1]*lowS|0,k=puffC(q);for(let y=-r;y<=r;y++){const d=Math.sqrt(r*r-y*y)|0;ax.fillStyle=C7(k,y>r*.3?.75:1);ax.fillRect(X-d,Y+y,d*2||1,1)}}});
+  things.sort((m,n)=>n.a-m.a);let n=0;const r=rows(),c0=S(0,r[r.length-1].a);let N=r.map(q=>{const k=cam.f/(cam.D+q.a);return{k,x:VW/2+wx(0,q.a)*k,y:cam.hor+(cam.h-wy(0,q.a))*k}});
+  for(let j=r.length-2;j>=0;j--){const A=N[j],B=N[j+1],i=r[j].i,far=i<0,ya=Math.min(LH+10,A.y*lowS),yb=B.y*lowS;
+    if(ya>yb){const Y0=Math.ceil(yb),o=far?0:(i>>1)&1,z=far?0:(i>>2)&1,hzc=clamp((r[j].a-900)/5600,0,1),m=c=>C7(mixA(c,pal.fog,hzc*hzc*(3-2*hzc)));
+      const SEA=m(pal.sea[o]),FO=m(pal.foam),SA=m(pal.sand),KE=far?m(mixA(pal.kerb[0],pal.kerb[1],.5)):m(pal.kerb[i&1]),RO=m(pal.road[z]),GR=m(pal.grass[z]),RK=m(pal.rock[z]),RK2=m(mixA(pal.rock[1],[0,0,0],.2)),LI=m(pal.line),RA=m(pal.rail),wob=8*rnd(i,31);
+      for(let y=Y0;y<ya;y++){const t=(y-yb)/(ya-yb),k=(B.k+(A.k-B.k)*t)*lowS,x0=(B.x+(A.x-B.x)*t)*lowS,X=v=>Math.round(x0+v*k);
+        ax.fillStyle=SEA;ax.fillRect(-20,y,LW+40,1);let a=X(L-96-wob);ax.fillStyle=FO;ax.fillRect(a,y,LW,1);a=X(L-86);ax.fillStyle=SA;ax.fillRect(a,y,LW,1);a=X(L-10);ax.fillStyle=KE;ax.fillRect(a,y,X(R+10)-a,1);a=X(L);ax.fillStyle=RO;ax.fillRect(a,y,X(R)-a,1);
+        if(!far&&i&1){ax.fillStyle=LI;for(let q=1;q<4;q++)ax.fillRect(X(L+q*76-2.5),y,Math.max(1,5*k|0),1)}
+        a=X(R+10);ax.fillStyle=GR;ax.fillRect(a,y,LW*2,1);a=X(R+110);ax.fillStyle=RK2;ax.fillRect(a,y,LW*2,1);a=X(R+124);ax.fillStyle=RK;ax.fillRect(a,y,LW*3,1);
+        const rh=13*k,rw=Math.max(1,3*k|0);ax.fillStyle=RA;if(r[j].a<2400)for(const s of[L-13,R+13]){ax.fillRect(X(s),y-rh|0,rw,Math.max(1,6*k|0));if(t>.75&&(i&1)===0&&!far)ax.fillRect(X(s),y-rh|0,rw,rh|0)}}}
+    while(n<things.length&&things[n].a>=r[j].a){if(things[n].a>-(cam.D-64))things[n].f();n++}}
+  while(n<things.length){if(things[n].a>-(cam.D-64))things[n].f();n++}
+  ax.fillStyle=C7(mixA(pal.fog,[1,1,1],.6));for(const q of streaks()){const p=S(q.x,q.a+q.len/2,q.h),t=S(q.x,q.a-q.len/2,q.h),n=Math.max(1,Math.abs(t[1]-p[1])*lowS|0);for(let i=0;i<n;i++)ax.fillRect((p[0]+(t[0]-p[0])*i/n)*lowS|0,p[1]*lowS+i|0,1,1)}
+  ax.setTransform(1,0,0,1,0,0)}
+function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+4,a-4,c.w*1.18,c.h*1.15);
+  if(n>.6&&!c.husk&&a<1100)ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);if(c.type==='player'&&g.rush>0&&perf*10%1>.5)ghostAt('gold',c.x,a-8,c.w*2.5,c.h*1.8);
+  const s=sprite(c.type,c.rot,c.roll,a,c.flash,c.husk),q=stamp(s,p[0],p[1],p[2]);if(!q)return;
+  if(s.bulbs){const[x,y,z]=q;s.bulbs.forEach(([X,Y],i)=>{const on=g.rush>0?Math.floor(perf*10+i)%2:i+.5<U.uBulb.value;ax.fillStyle=on?'#ffff92':'#6d4900';const b=Math.max(2,Math.round(3.6*p[2]*lowS));ax.fillRect(x+X*z-b/2|0,y+Y*z-b/2|0,b,b)});const[A,B]=s.reel;const rw=Math.round(21*p[2]*lowS),rh=Math.round(12.5*p[2]*lowS);ax.drawImage(rc,x+(A[0]+B[0])/2*z-rw/2|0,y+(A[1]+B[1])/2*z-rh/2|0,rw,rh)}
+  if((c.type==='cop'||c.type==='fbi')&&!c.husk&&a<1300){const b=perf*3%1>.5,o=S(c.x+(b?-8:8),a,c.type==='fbi'?28:34),r=(n>.5?44:30)*o[2]*lowS|0;ghostBox(b?'red':'blue',o[0]*lowS,o[1]*lowS-r/2|0,r,r)}}
