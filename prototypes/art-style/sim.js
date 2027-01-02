@@ -1,5 +1,5 @@
 // PROTOTYPE. The rules from ../combos, unchanged except: cars thrown at an edge now go over it, gold rivals are off, cars are wider, and a rush takes 6 wrecks, 2 for each reel.
-let WIDE=1.12; // how much wider every car is than in ../combos
+let WIDE=1.24; // how much wider every car is than in ../combos
 const W=360,H=640,L=28,R=332,PY=455,FAR=1400;
 const T={k:130,c:17,drain:3,drainUp:.05,wreck:18,crash:26,miss:2,slam:220,wallKill:260,mass:2.4,
   road0:360,roadUp:1.6,roadMax:640,traffic0:1.25,trafficMin:.6,combo:3,mod:8,gold:.14,respawn:1.2,hot:.35,pin:260};

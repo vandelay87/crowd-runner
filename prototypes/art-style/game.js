@@ -69,7 +69,7 @@ let warm=[];function warmUp(){warm=[];for(const t of['player','slotL','slotM','s
 const GOLD=['#ffd34d','#fff27a','#ffb91f'],PARTY=['#ff3ea5','#ffe14d','#3dffb0','#6af0ff','#ff7a2e','#ffffff'];
 function firework(x,y,n=22,v=70){const c=PARTY[Math.random()*6|0];for(let i=0;i<n;i++){const a=i/n*6.2832,k=v*(i%2?1:.6);sparks.push({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,t:0,T:.55+Math.random()*.3,r:3,c:i%3?c:'#fffbe0'})}}
 function coins(n,up){for(let i=0;i<n;i++)parts.push({x:g.p.x+slide.x+(Math.random()-.5)*20,y:g.p.y+14,h:32,vh:up*(.7+Math.random()*.6),vx:(Math.random()-.5)*190,vy:30+Math.random()*90,t:.9,r:3+Math.random()*2.5,c:GOLD[i%3]})}
-function machine(dt){const p=g.p,s=slide;if(Math.abs(p.vx)>90)s.side=Math.sign(p.vx);const go=g.rush>0?0:s.side*5.5;s.v+=((go-s.x)*110-s.v*9)*dt;s.x+=s.v*dt;if(Math.abs(s.x)>6.5){s.x=Math.sign(s.x)*6.5;s.v*=-.35}
+function machine(dt){const p=g.p,s=slide;if(Math.abs(p.vx)>90)s.side=Math.sign(p.vx);const go=g.rush>0?0:s.side*7.5;s.v+=((go-s.x)*110-s.v*9)*dt;s.x+=s.v*dt;if(Math.abs(s.x)>8.5){s.x=Math.sign(s.x)*8.5;s.v*=-.35}
   const on=g.rush>0&&!g.over;if(on){trail.push({x:p.x,d:g.dist,t:perf});for(let i=0;i<3;i++)reelPos[i]+=dt*(13+i*2.5);fwT-=dt;if(Math.random()<dt*34)coins(1,230);if(fwT<=0){fwT=.24;const L_=Math.random()<.5;firework(VW/2+(L_?-1:1)*(40+Math.random()*120),128+Math.random()*(cam.hor-90))}music()}
   else mus=null;trail=trail.filter(q=>perf-q.t<.9);
   if(wasRush&&!on&&!g.over){spin={t:0,n:0,win:Math.random()*4|0};sparks=[]}wasRush=on;if(on)spin=null;

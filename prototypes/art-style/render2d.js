@@ -46,7 +46,7 @@ function draw2d(list){ax.imageSmoothingEnabled=false;const key=tod.toFixed(2)+lo
   ax.fillStyle=C7(mixA(pal.fog,[1,1,1],.6));for(const q of streaks()){const p=S(q.x,q.a+q.len/2,q.h),t=S(q.x,q.a-q.len/2,q.h),n=Math.max(1,Math.abs(t[1]-p[1])*lowS|0);for(let i=0;i<n;i++)ax.fillRect((p[0]+(t[0]-p[0])*i/n)*lowS|0,p[1]*lowS+i|0,1,1)}
   ax.setTransform(1,0,0,1,0,0);if(g.rush>0&&look!=='fire')rushLines()}
 function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('shade',c.x+4,a-4,c.w*1.18,c.h*1.15);
-  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);if(c.type==='player'&&g.rush>0&&look!=='lines')cloak(c,a);
+  if(n>.6&&!c.husk&&a<1100&&!(a<-20&&Math.abs(c.x-g.p.x)<60))ghostAt('beam',c.x,a+c.h/2+55,c.w*1.7,110);
   let s=sprite(c.type,c.rot,c.roll,a,c.flash,c.husk),q=stamp(s,p[0],p[1],p[2]);if(!q)return;
   // The slot machine is stamped on top. It rattles, and slides across the back seat as you turn.
   if(c.type==='player'){const m=S(c.x+slide.x,a,c.up),hop=g.over?0:g.rush>0?Math.floor(perf*16)%2:Math.sin(g.dist/38)>.55?1:0;s=sprite(slide.x<-2?'slotL':slide.x>2?'slotR':'slotM',c.rot,c.roll,a,'',c.husk);q=stamp(s,m[0],m[1]-hop/lowS,m[2]);if(!q)return}
@@ -55,14 +55,12 @@ function car2(c){const a=PY-c.y,p=S(c.x,a,c.up),n=pal.night;if(c.up>-3)ghostAt('
     const wide=Math.min(28*z1,Math.round((B[0]-A[0])*z));for(let i=0;i<wide;i++){const u=Math.floor(i/wide*28);ax.drawImage(rc,u,0,1,13,Math.round(mx-wide/2)+i,Math.round(my-6.5*z1+((Math.min(2,Math.floor(u/9))-1)*wide/3)*slope),1,13*z1)}}
   if((c.type==='cop'||c.type==='fbi')&&!c.husk&&a<1300){const b=perf*3%1>.5,o=S(c.x+(b?-8:8),a,c.type==='fbi'?28:34),r=(n>.5?44:30)*o[2]*lowS|0;ghostBox(b?'red':'blue',o[0]*lowS,o[1]*lowS-r/2|0,r,r)}}
 
-// ---- Rush. Fire wraps the front of the car like a comet, and the back wheels leave burning tracks that follow your steering.
+// ---- Rush. The back wheels leave burning tracks that follow your steering and spread out behind. No fire at the front: the owner did not like it.
 const FIRE=['#ff4a1c','#ff9a1f','#ffe14d','#fffbe0'];
-function cloak(c,a){const fl=Math.floor(perf*20);for(let n=0;n<4;n++){const w=c.w*(.9-n*.08),tip=a+(74-n*9),steps=Math.max(8,Math.round(w*1.6*lowS));ax.fillStyle=FIRE[n];
-    for(let i=0;i<=steps;i++){const u=i/steps*2-1,f=tip-u*u*(30-n*2)-rnd(i>>1,fl+n)*6,len=(36-n*6)+u*u*(62-n*16)*(.55+.9*rnd(i>>1,fl*3+n)),p=S(c.x+u*w*.8,f,6),q=S(c.x+u*w*.86,f-len,4);ax.fillRect(p[0]*lowS|0,p[1]*lowS|0,2,Math.max(1,(q[1]-p[1])*lowS|0))}}}
 let trail=[];
 // Where the car was when it passed a point on the road, so the tracks bend as you steer.
 function wasAt(d){for(let i=trail.length-1;i>0;i--){const p=trail[i-1],q=trail[i];if(p.d<=d)return q.d>p.d?p.x+(q.x-p.x)*clamp((d-p.d)/(q.d-p.d),0,1):q.x}return null}
-function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64);for(let n=0;n<4;n++)for(let a=end;a<-36;a+=3){const x=wasAt(g.dist+a+36);if(x===null)continue;const u=(a+36)/(end+36),i=Math.floor((g.dist+a)/3);for(const s of[-1,1]){const w=(17-n*4.2)*(1-u*.35)*(.75+.5*rnd(i,fl+s)),h=(24-n*6)*(.35+.9*rnd(i*3+s,fl+n)),b=S(x+s*15*WIDE,a,0),t=S(x+s*15*WIDE,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}
+function tracks(){const fl=Math.floor(perf*18),end=-(cam.D-64);for(let n=0;n<4;n++)for(let a=end;a<-38;a+=3){const x=wasAt(g.dist+a+36);if(x===null)continue;const u=(a+36)/(end+36),i=Math.floor((g.dist+a)/3);for(const s of[-1,1]){const w=(19-n*4.6)*(.75+u*.65)*(.75+.5*rnd(i,fl+s)),h=(30-n*7)*(.3+u*.6)*(.4+.9*rnd(i*3+s,fl+n)),b=S(x+s*15*WIDE,a,0),t=S(x+s*15*WIDE,a,h);ax.fillStyle=FIRE[n];ax.fillRect((b[0]-w*b[2]/2)*lowS|0,t[1]*lowS|0,Math.max(1,w*b[2]*lowS|0),Math.max(1,(b[1]-t[1])*lowS|0))}}}
 // Anime rush lines: spikes that point in from the edges of the screen and leave the road ahead clear.
 function spike(x0,y0,x1,y1,w,col){ax.fillStyle=col;const dx=x1-x0,dy=y1-y0,L_=Math.hypot(dx,dy),n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))),flat=Math.abs(dx)>Math.abs(dy);for(let i=0;i<n;i++){const u=i/n,z=Math.max(1,Math.round(w*(1-u)));if(flat)ax.fillRect(x0+dx*u|0,y0+dy*u-z/2|0,1,z);else ax.fillRect(x0+dx*u-z/2|0,y0+dy*u|0,z,1)}}
 function rushLines(){const f=Math.floor(perf*14),X=LW/2,Y=LH*.56,far=Math.hypot(LW,LH)*.62;for(let i=0;i<46;i++){const an=(i+rnd(i,f))*6.2832/46,c=Math.cos(an),s=Math.sin(an),hole=.98+.34*rnd(i,f+9),x1=X+c*LW*.43*hole,y1=Y+s*LH*.40*hole;if(rnd(i,f+3)<.25||x1<0||x1>LW)continue;spike(X+c*far,Y+s*far,x1,y1,(8+rnd(i,f+5)*15)*(LW/240),i%4?'#ffffff':i%8?'#ffe14d':'#8fe9ff')}}
