@@ -36,24 +36,32 @@ _Avoid_: Feds, agents
 Everything else on the road. It takes no side: it is a danger to the car and to rivals alike.
 _Avoid_: Obstacle, civilian
 
+**Roadblock**:
+Cop cars parked across the road with one gap to steer through. An arrow points to the gap in advance. A rush or the coin cannon can smash through it.
+_Avoid_: Barricade, blockade
+
+**Spike strip**:
+Spikes the cops roll out across part of the road from its edge, always leaving a gap. An arrow points to the gap in advance. Nothing can smash through it, and driving over it during a rush ends the rush.
+_Avoid_: Spike trap, stinger, caltrops
+
 **Slam**:
 A hard sideways hit, by the player or by a rival. A gentle touch is not a slam.
 _Avoid_: Barge, ram, shunt, attack
 
 **Wreck**:
-A rival destroyed by being knocked off the road or into something, or by being rammed from behind during a rush. It is what the player is always hunting for. Wrecks the player did not cause earn nothing.
+A rival destroyed by being knocked off the road or into something, by being slammed onto a spike strip or into a roadblock, or by being rammed from behind during a rush. Each roadblock car smashed during a rush counts as one too. It is what the player is always hunting for. Wrecks the player did not cause earn nothing.
 _Avoid_: Kill, takedown
 
 **Crash**:
-What ends a run: the car hits traffic head on, or a rival slams it off the road and the player does not steer back in time. Only the player's car crashes; rivals are wrecked.
+What ends a run: the car hits traffic head on, hits a roadblock or spike strip, or is slammed off the road by a rival and the player does not steer back in time. Nothing can cause one during a rush. Only the player's car crashes; rivals are wrecked.
 _Avoid_: Death, game over
 
 **Rush**:
-A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic, and through rivals it rams from behind, without crashing. It starts by itself when the slot machine's three reels are all lit, and is shown as the jackpot.
+A few seconds, earned mostly by wrecks, when the car is faster and smashes through traffic, roadblocks, and rivals it rams from behind, without crashing. Only a spike strip cuts it short. It starts by itself when the slot machine's three reels are all lit, and is shown as the jackpot.
 _Avoid_: Boost, nitro, turbo, jackpot
 
 **Slot machine**:
-What the driver stole, and why he is hunted. Wrecks light its three reels one after another; when all are lit, a rush starts and the reels spin, then stop one by one as it ends to pay out a power-up.
+What the driver stole, and why he is hunted. Wrecks light its three reels one after another; when all are lit, a rush starts and the reels spin, then stop one by one as it ends to pay out a power-up. A rush cut short by a spike strip pays out nothing.
 _Avoid_: Fruit machine, one-armed bandit
 
 **Combo**:
@@ -72,7 +80,7 @@ The power-up that works behind: cash pours out of the slot machine, and cars cau
 _Avoid_: Coin slip, oil slick
 
 **Coin cannon**:
-The power-up that works ahead: the slot machine fires coins forward by itself, and enough hits blow up a car or a truck.
+The power-up that works ahead: the slot machine fires coins forward by itself, and enough hits blow up a car, a truck or part of a roadblock.
 _Avoid_: Gun
 
 **Solid gold**:
