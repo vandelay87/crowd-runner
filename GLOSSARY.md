@@ -1,6 +1,6 @@
 # Super Spin Out
 
-An endless arcade getaway: a crook in one heavy car, with a stolen slot machine on the back seat, slams everyone chasing him off the road in pursuit of a high score. The name is a working title.
+An endless arcade getaway: a crook in one heavy car, with a stolen slot machine on the back seat, slams everyone chasing him off the road in pursuit of a high score.
 
 ## Language
 

@@ -1,6 +1,6 @@
-# crowd-runner
+# Super Spin Out
 
-Browser-based arcade getaway game, in planning. Its working title is Super Spin Out. The repo keeps its old name until the final name is chosen.
+Browser-based arcade getaway game, in planning. It was called crowd-runner until January 2027, so older issues and branches may use that name.
 
 ## Agent skills
 
